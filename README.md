@@ -1,0 +1,350 @@
+# PDF-Flip-Book
+
+A universal, framework-agnostic, deeply configurable **PDF Flipbook & Annotation Library** (`universal-pdf-flipbook`) featuring realistic hardcover framing, closed front & back covers with auto-extracted PDF titles, spine-constrained 2D corner-curl physics, **PDF Page Dark Mode**, an interactive **Edit & Annotation Engine**, and a **chromeless PDF-Only embed mode**.
+
+Works seamlessly in **Vanilla JS / TypeScript**, **Web Components** (`<universal-pdf-viewer>`), **React**, **Vue 3**, **Next.js**, **Svelte**, **Angular**, or plain HTML.
+
+---
+
+## Screenshots
+
+### 1. Closed Titled Hardcover Front Cover (Auto PDF Metadata)
+![Closed Front Cover](docs/screenshots/01-front-cover.png)
+
+### 2. Open 2-Page Book Spread
+![Open Book Spread](docs/screenshots/02-open-spread.png)
+
+### 3. Live Interactive Corner-Curl Physics
+![Interactive Page Curl](docs/screenshots/03-page-curl.png)
+
+### 4. PDF Page Dark Mode & Edit / Annotation Toolbar
+![Dark Mode and Annotations](docs/screenshots/04-dark-mode-edit.png)
+
+### 5. Closed Back Cover Colophon & Clickable Copyright
+![Closed Back Cover](docs/screenshots/05-back-cover.png)
+
+---
+
+## System Architecture
+
+```mermaid
+flowchart TD
+    subgraph Integrations["Universal Integration Layer"]
+        WC["Web Component &lt;universal-pdf-viewer&gt;"]
+        React["React Adapter (PdfFlipbook / usePdfFlipbook)"]
+        Vue["Vue 3 Adapter (PdfFlipbook)"]
+        Vanilla["Vanilla JS / TS (createPdfFlipbook)"]
+    end
+
+    subgraph Controller["Core Controller"]
+        Viewer["PdfFlipbookViewer (DOM, Toolbar, Pointer/Keyboard, ResizeObserver)"]
+        Config["Config Merger & Validator (DEFAULT_CONFIG)"]
+        Spread["Spread & Cover Mapper (closed-front / open / closed-back / single)"]
+    end
+
+    subgraph Engines["Rendering & Data Engines"]
+        PDF["PdfDocumentEngine (pdfjs-dist, LRU Cache, Preloader, Text Rects)"]
+        Covers["CoverCanvasCache (5 Presets + Custom Images + Auto PDF Title)"]
+        Ann["AnnotationStore & Renderer (Highlight Text Snap, Pen, Notes, Undo/Redo)"]
+        Links["CopyrightHitRegions (Segmented Canvas Text + URL/Mailto Hitboxes)"]
+    end
+
+    subgraph Graphics["60fps Canvas Graphics Pipeline"]
+        Math["curl-math (Spine-Constrained Bisector & Reflection Matrix)"]
+        Renderer["FlipbookRenderer (Hardcover, Page Stacks, Spine Shadow, Dark Filter, Curl Flap)"]
+    end
+
+    WC --> Viewer
+    React --> Viewer
+    Vue --> Viewer
+    Vanilla --> Viewer
+
+    Viewer --> Config
+    Viewer --> Spread
+    Viewer --> PDF
+    Viewer --> Covers
+    Viewer --> Ann
+    Viewer --> Renderer
+
+    Covers --> Links
+    Renderer --> Links
+    Renderer --> Math
+    Renderer --> Ann
+```
+
+---
+
+## Book Lifecycle & Page-Curl Flowchart
+
+### Book Cover & Spread State Flow
+
+```mermaid
+stateDiagram-v2
+    [*] --> ClosedFront : "showCover: true (coverMode: generated | image | first-page)"
+    [*] --> OpenSpread : "showCover: false / coverMode: none"
+
+    ClosedFront --> OpenSpread : "Next / Drag Right Cover Corner"
+    OpenSpread --> ClosedFront : "Prev from Spread 1"
+    OpenSpread --> OpenSpread : "Next / Prev Inner Spreads"
+    OpenSpread --> ClosedBack : "Next from Final Spread"
+    ClosedBack --> OpenSpread : "Prev / Drag Left Back Cover"
+```
+
+### Interactive Pointer & Corner-Curl Flow
+
+```mermaid
+flowchart LR
+    Down["Pointer Down on Canvas"] --> CheckLink{"Hit Copyright Link?"}
+    CheckLink -- Yes --> OpenLink["Open URL / mailto on Pointer Up"]
+    CheckLink -- No --> CheckEdit{"Edit Mode Active?"}
+
+    CheckEdit -- Yes --> EditTool["Run Tool: Highlight / Underline / Text / Note / Pen / Rect / Select / Eraser"]
+    EditTool --> Store["Update AnnotationStore & Redraw"]
+
+    CheckEdit -- No --> HitCorner{"Hit Flippable Side / Corner?"}
+    HitCorner -- No --> CheckNote{"Hit Sticky Note Pin?"}
+    CheckNote -- Yes --> Popover["Open Note Popover"]
+
+    HitCorner -- Yes --> DragOrClick{"Pointer Moved > 5px?"}
+    DragOrClick -- No --> AnimFlip["Programmatic Arc Curl Animation"]
+    DragOrClick -- Yes --> LiveCurl["Compute Spine-Constrained Curl Geometry (60fps)"]
+    LiveCurl --> Threshold{"Progress >= snapThreshold OR Fast Flick?"}
+    Threshold -- Yes --> CommitFlip["Animate to 100% & Commit Spread"]
+    Threshold -- No --> SpringBack["Spring Back to 0%"]
+```
+
+---
+
+## Rendering & Annotation Sequence
+
+```mermaid
+sequenceDiagram
+    participant App as Host App
+    participant V as PdfFlipbookViewer
+    participant P as PdfDocumentEngine
+    participant C as CoverCanvasCache
+    participant R as FlipbookRenderer
+
+    App->>V: createPdfFlipbook(el, config)
+    V->>P: load(source)
+    P-->>V: totalPages, title, author, aspectRatio
+    V->>C: getCoverEntry('front-cover', title, author)
+    V->>P: renderPage(1..N neighbors at DPR)
+    V->>R: render(layout, coverShiftRatio, spread, annotations)
+
+    Note over App,R: When user highlights text in Edit Mode
+    App->>V: drag highlight selection
+    V->>P: getTextRects(pageNumber)
+    P-->>V: normalized PDF text bounding boxes
+    V->>V: snapSelectionToTextRects()
+    V->>R: redraw page + curl-compatible annotation layer
+```
+
+---
+
+## Installation
+
+```bash
+npm install universal-pdf-flipbook
+```
+
+> `pdfjs-dist` is bundled as a runtime dependency. `react` (`>=17`) and `vue` (`>=3.2`) are optional peer dependencies — only install them if you import `/react` or `/vue`.
+
+---
+
+## Usage Examples
+
+### 1. Vanilla JS / TypeScript
+
+```ts
+import { createPdfFlipbook } from 'universal-pdf-flipbook';
+
+const viewer = createPdfFlipbook('#pdf-container', {
+  source: '/books/sample.pdf',
+  mode: 'auto', // 'book' | 'single' | 'auto'
+  showCover: true,
+  theme: 'light', // 'light' | 'dark' | 'auto' | CustomThemeTokens
+  pageDarkMode: {
+    enabled: 'auto', // Darkens PDF pages automatically when theme is dark
+    style: 'smart', // 'smart' | 'invert' | 'sepia-dark'
+  },
+  book: {
+    enabled: true,
+    coverMode: 'generated', // 'generated' | 'first-page' | 'image' | 'none'
+    coverPreset: 'classic-cloth', // 'classic-cloth' | 'minimal-modern' | 'leather-folio' | 'gradient-glass' | 'bold-typography'
+    coverColor: '#2e7d32',
+    pageStackEdges: true,
+    spineShadow: 0.36,
+    dropShadow: true,
+    closeAtEnds: true,
+  },
+  curl: {
+    enabled: true,
+    duration: 620,
+    backsideMode: 'next-page', // 'next-page' | 'translucent' | 'paper'
+    dragToFlip: true,
+    clickToFlip: true,
+    cornerHint: true,
+  },
+  annotations: {
+    enabled: true,
+    editable: false,
+    persistKey: 'pdf-flipbook-annotations',
+  },
+  controls: {
+    toolbar: 'bottom', // 'top' | 'bottom' | 'floating' | 'none'
+  },
+});
+```
+
+### 2. PDF-Only Embed Mode (Host System Integration)
+
+```ts
+createPdfFlipbook('#embed-slot', {
+  source: '/books/sample.pdf',
+  pdfOnly: true, // Hides toolbar, side arrows, thumbnails, and removes padding
+  transparent: true, // Transparent background so host app styles show through
+  book: { enabled: false }, // Optional: omit hardcover frame for pure PDF pages
+});
+```
+
+### 3. Universal Web Component (HTML, Angular, Svelte, Astro)
+
+```ts
+import 'universal-pdf-flipbook/web-component';
+```
+
+```html
+<universal-pdf-viewer
+  src="/books/sample.pdf"
+  mode="auto"
+  cover-mode="generated"
+  cover-preset="classic-cloth"
+  cover-color="#2e7d32"
+  theme="dark"
+  page-dark-mode="auto"
+  toolbar="bottom"
+  style="width: 100%; height: 680px;"
+></universal-pdf-viewer>
+```
+
+### 4. React
+
+```tsx
+import { PdfFlipbook, usePdfFlipbook } from 'universal-pdf-flipbook/react';
+
+export function BookReader() {
+  const ref = usePdfFlipbook();
+
+  return (
+    <PdfFlipbook
+      ref={ref}
+      source="/books/sample.pdf"
+      height="700px"
+      theme="dark"
+      pageDarkMode={{ enabled: 'auto', style: 'smart' }}
+      annotations={{ enabled: true, editable: false }}
+      book={{
+        coverMode: 'generated',
+        coverPreset: 'leather-folio',
+        coverColor: '#1e3a5f',
+      }}
+      onPageChange={({ page, totalPages }) => {
+        console.log(`Page ${page} of ${totalPages}`);
+      }}
+    />
+  );
+}
+```
+
+### 5. Vue 3
+
+```vue
+<script setup lang="ts">
+import { PdfFlipbook } from 'universal-pdf-flipbook/vue';
+</script>
+
+<template>
+  <PdfFlipbook
+    source="/books/sample.pdf"
+    height="700px"
+    theme="dark"
+    :page-dark-mode="{ enabled: 'auto', style: 'smart' }"
+    :book="{ coverMode: 'generated', coverPreset: 'minimal-modern', coverColor: '#2e7d32' }"
+    @page-change="(e) => console.log(e.page)"
+  />
+</template>
+```
+
+---
+
+## Configuration Reference
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `source` | `string \| URL \| ArrayBuffer \| Uint8Array \| Blob \| { url } \| { data } \| { customPages }` | `undefined` | PDF source or custom canvas page source |
+| `workerSrc` | `string` | auto-resolved | Custom URL to `pdf.worker.min.mjs` |
+| `mode` | `'book' \| 'single' \| 'auto'` | `'auto'` | 2-page spread, 1-page flip, or responsive |
+| `breakpoint` | `number` | `720` | Width (px) below which `'auto'` switches to `'single'` |
+| `showCover` | `boolean` | `true` | Closed front cover on start and closed back cover at end |
+| `book.coverMode` | `'generated' \| 'first-page' \| 'image' \| 'none'` | `'generated'` | Auto-titled hardcover, PDF page 1 as cover, custom image, or none |
+| `book.coverPreset` | `'classic-cloth' \| 'minimal-modern' \| 'leather-folio' \| 'gradient-glass' \| 'bold-typography'` | `'classic-cloth'` | Built-in hardcover design preset for front & back covers |
+| `book.coverTitle` | `string` | auto PDF title | Override front cover title (defaults to PDF metadata or filename) |
+| `book.backCoverTitle` | `string` | auto / `Finis` | Override back cover title |
+| `book.coverColor` | `string` | `'#2e7d32'` | Hardcover base color |
+| `book.closeAtEnds` | `boolean` | `true` | Render start/end spreads as a centered closed book |
+| `pageDarkMode` | `boolean \| 'auto' \| Partial<PageDarkModeConfig>` | `'auto'` | Darkens rendered PDF pages (`'smart'`, `'invert'`, or `'sepia-dark'`) |
+| `annotations` | `Partial<AnnotationsConfig>` | `{ enabled: true, editable: false }` | Text-snapped highlights, underline, inline text, sticky notes, pen, shapes, eraser, undo/redo, JSON export |
+| `copyright` | `boolean \| string \| Partial<CopyrightConfig>` | `{ enabled: true, showAtEnd: true, showOnPages: false }` | Clickable copyright line at book end (and optionally on all pages) |
+| `pdfOnly` | `boolean` | `false` | Chromeless mode showing only the PDF without toolbars, arrows, or padding |
+| `transparent` | `boolean` | `false` | Transparent background for seamless host integration |
+| `rtl` | `boolean` | `false` | Right-to-left reading direction |
+| `theme` | `'light' \| 'dark' \| 'auto' \| CustomThemeTokens` | `'light'` | UI theme preset or custom CSS variable tokens |
+
+---
+
+## Project Structure
+
+```text
+├── src/
+│   ├── core/
+│   │   ├── annotations.ts       # AnnotationStore, text-snap & hit-testing, canvas draw
+│   │   ├── config.ts            # DEFAULT_CONFIG, deep merge, numeric clamping
+│   │   ├── copyright-links.ts   # Segmented copyright renderer & exact link hitboxes
+│   │   ├── cover-renderer.ts    # 5 hardcover presets + image cover cache
+│   │   ├── curl-math.ts         # Spine-constrained 2D corner-curl & reflection matrix
+│   │   ├── flipbook-renderer.ts # Canvas book frame, page stacks, dark filter & curl renderer
+│   │   ├── icons.ts             # Inline SVG icons (zero external dependencies)
+│   │   ├── pdf-engine.ts        # pdfjs-dist wrapper, LRU cache, metadata & text rects
+│   │   ├── spread.ts            # Spread mapping (closed-front, open, closed-back, single)
+│   │   ├── styles.ts            # Scoped auto-injected CSS & theme tokens
+│   │   └── viewer.ts            # Imperative PdfFlipbookViewer controller
+│   ├── adapters/
+│   │   ├── react.tsx            # React <PdfFlipbook /> & usePdfFlipbook()
+│   │   └── vue.ts               # Vue 3 <PdfFlipbook />
+│   ├── web-component.ts         # <universal-pdf-viewer> Shadow-DOM Custom Element
+│   ├── types.ts                 # Full TypeScript configuration & event interfaces
+│   └── index.ts                 # Public package entrypoint
+├── example/                     # Interactive Vite demo + live configurator + sample.pdf
+├── scripts/                     # Offline sample PDF generator
+├── tests/                       # Vitest unit test suites
+└── docs/screenshots/            # Live rendered screenshots
+```
+
+---
+
+## Local Development
+
+```bash
+npm install
+npm run typecheck
+npm test
+npm run build
+npm run demo
+```
+
+---
+
+## Copyright & License
+
+MIT License — Copyright (c) 2026 [**Ahmed Fayyaz**](https://ahmedfayyaz.vercel.app) (<mailto:iamahmedfayyaz@gmail.com>). See [LICENSE](./LICENSE).

@@ -1,0 +1,219 @@
+import { createPdfFlipbook, type ViewerConfig } from '../../src';
+
+const workerSrc = new URL(
+  'pdfjs-dist/build/pdf.worker.min.mjs',
+  import.meta.url,
+).href;
+
+const params = new URLSearchParams(window.location.search);
+const startPdfOnly = params.get('pdfOnly') === 'true';
+
+const viewer = createPdfFlipbook('#viewer-container', {
+  source: '/sample.pdf',
+  workerSrc,
+  mode: 'auto',
+  showCover: true,
+  pdfOnly: startPdfOnly,
+  book: {
+    enabled: true,
+    coverColor: '#2e7d32',
+    coverAccentColor: '#1b5e20',
+    pageStackEdges: true,
+    dropShadow: true,
+    spineShadow: 0.36,
+    closeAtEnds: true,
+    closedBackCover: 'auto',
+    coverMode: 'generated',
+    coverPreset: 'classic-cloth',
+  },
+  curl: {
+    enabled: true,
+    duration: 620,
+    backsideMode: 'next-page',
+    cornerHint: true,
+  },
+  pageDarkMode: {
+    enabled: params.get('dark') === 'true' ? true : 'auto',
+    style: 'smart',
+  },
+  annotations: {
+    enabled: true,
+    editable: false,
+    showToolbar: true,
+    persistKey: 'upv-demo-annotations',
+  },
+  controls: {
+    toolbar: 'bottom',
+  },
+  theme: params.get('dark') === 'true' ? 'dark' : 'light',
+});
+
+// Controls wiring
+const $ = <T extends HTMLElement>(id: string) =>
+  document.getElementById(id) as T;
+
+const demoHeader = document.querySelector<HTMLElement>('.demo-header');
+const toggleConfigBtn = $<HTMLButtonElement>('toggle-config-btn');
+const configDrawer = $<HTMLElement>('config-drawer');
+const fileInput = $<HTMLInputElement>('pdf-file-input');
+
+const bookEnabled = $<HTMLInputElement>('cfg-book-enabled');
+const pageStacks = $<HTMLInputElement>('cfg-page-stacks');
+const dropShadow = $<HTMLInputElement>('cfg-drop-shadow');
+const coverModeSelect = $<HTMLSelectElement>('cfg-cover-mode');
+const coverPresetSelect = $<HTMLSelectElement>('cfg-cover-preset');
+const coverTitleInput = $<HTMLInputElement>('cfg-cover-title');
+const backCoverTitleInput = $<HTMLInputElement>('cfg-back-cover-title');
+const btnFrontCover = $<HTMLButtonElement>('btn-front-cover');
+const btnBackCover = $<HTMLButtonElement>('btn-back-cover');
+const coverColor = $<HTMLInputElement>('cfg-cover-color');
+const spineShadow = $<HTMLInputElement>('cfg-spine-shadow');
+const outSpine = $<HTMLOutputElement>('out-spine');
+
+const curlEnabled = $<HTMLInputElement>('cfg-curl-enabled');
+const cornerHint = $<HTMLInputElement>('cfg-corner-hint');
+const backside = $<HTMLSelectElement>('cfg-backside');
+const duration = $<HTMLInputElement>('cfg-duration');
+const outDuration = $<HTMLOutputElement>('out-duration');
+
+const modeSelect = $<HTMLSelectElement>('cfg-mode');
+const themeSelect = $<HTMLSelectElement>('cfg-theme');
+const pageDarkSelect = $<HTMLSelectElement>('cfg-page-dark');
+const pageDarkStyleSelect = $<HTMLSelectElement>('cfg-page-dark-style');
+const toolbarSelect = $<HTMLSelectElement>('cfg-toolbar');
+const showCover = $<HTMLInputElement>('cfg-show-cover');
+const editModeCheck = $<HTMLInputElement>('cfg-edit-mode');
+const pdfOnlyCheck = $<HTMLInputElement>('cfg-pdf-only');
+const rtl = $<HTMLInputElement>('cfg-rtl');
+const copyrightEnd = $<HTMLInputElement>('cfg-copyright-end');
+const copyrightPages = $<HTMLInputElement>('cfg-copyright-pages');
+const copyrightText = $<HTMLInputElement>('cfg-copyright-text');
+const copyrightPos = $<HTMLSelectElement>('cfg-copyright-pos');
+const cfgJsonPre = $<HTMLPreElement>('cfg-json');
+
+if (startPdfOnly) {
+  pdfOnlyCheck.checked = true;
+  if (demoHeader) demoHeader.style.display = 'none';
+  configDrawer.classList.add('is-hidden');
+}
+
+function syncViewerConfig(): void {
+  outSpine.textContent = spineShadow.value;
+  outDuration.textContent = duration.value;
+
+  const pageDarkVal = pageDarkSelect.value;
+  const pageDarkEnabled: boolean | 'auto' =
+    pageDarkVal === 'auto' ? 'auto' : pageDarkVal === 'true';
+
+  const nextConfig: ViewerConfig = {
+    mode: modeSelect.value as ViewerConfig['mode'],
+    theme: themeSelect.value as ViewerConfig['theme'],
+    pageDarkMode: {
+      enabled: pageDarkEnabled,
+      style: pageDarkStyleSelect.value as 'smart' | 'invert' | 'sepia-dark',
+    },
+    pdfOnly: pdfOnlyCheck.checked,
+    showCover: showCover.checked,
+    rtl: rtl.checked,
+    book: {
+      enabled: bookEnabled.checked,
+      coverColor: coverColor.value,
+      coverAccentColor: coverColor.value,
+      pageStackEdges: pageStacks.checked,
+      dropShadow: dropShadow.checked,
+      spineShadow: Number(spineShadow.value),
+      closeAtEnds: true,
+      closedBackCover: 'auto',
+      coverMode: coverModeSelect.value as NonNullable<ViewerConfig['book']>['coverMode'],
+      coverPreset: coverPresetSelect.value as NonNullable<ViewerConfig['book']>['coverPreset'],
+      coverTitle: coverTitleInput.value.trim() || undefined,
+      backCoverTitle: backCoverTitleInput.value.trim() || undefined,
+    },
+    curl: {
+      enabled: curlEnabled.checked,
+      cornerHint: cornerHint.checked,
+      backsideMode: backside.value as NonNullable<ViewerConfig['curl']>['backsideMode'],
+      duration: Number(duration.value),
+    },
+    annotations: {
+      enabled: true,
+      editable: editModeCheck.checked,
+      showToolbar: true,
+    },
+    copyright: {
+      enabled: copyrightEnd.checked || copyrightPages.checked,
+      showAtEnd: copyrightEnd.checked,
+      showOnPages: copyrightPages.checked,
+      text: copyrightText.value,
+      position: copyrightPos.value as 'bottom-left' | 'bottom-center' | 'bottom-right',
+    },
+    controls: {
+      toolbar: toolbarSelect.value as NonNullable<ViewerConfig['controls']>['toolbar'],
+    },
+  };
+
+  viewer.updateConfig(nextConfig);
+  cfgJsonPre.textContent = JSON.stringify(nextConfig, null, 2);
+}
+
+viewer.on('editModeChange', ({ editable }) => {
+  editModeCheck.checked = editable;
+});
+
+toggleConfigBtn.addEventListener('click', () => {
+  configDrawer.classList.toggle('is-hidden');
+});
+
+fileInput.addEventListener('change', () => {
+  const file = fileInput.files?.[0];
+  if (file) {
+    void viewer.load(file);
+  }
+});
+
+document.querySelectorAll<HTMLButtonElement>('.swatches button').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const color = btn.dataset.color;
+    if (color) {
+      coverColor.value = color;
+      syncViewerConfig();
+    }
+  });
+});
+
+btnFrontCover.addEventListener('click', () => void viewer.goToCover('front'));
+btnBackCover.addEventListener('click', () => void viewer.goToCover('back'));
+
+for (const el of [
+  bookEnabled,
+  pageStacks,
+  dropShadow,
+  coverModeSelect,
+  coverPresetSelect,
+  coverTitleInput,
+  backCoverTitleInput,
+  coverColor,
+  spineShadow,
+  curlEnabled,
+  cornerHint,
+  backside,
+  duration,
+  modeSelect,
+  themeSelect,
+  pageDarkSelect,
+  pageDarkStyleSelect,
+  toolbarSelect,
+  showCover,
+  editModeCheck,
+  pdfOnlyCheck,
+  rtl,
+  copyrightEnd,
+  copyrightPages,
+  copyrightText,
+  copyrightPos,
+]) {
+  el.addEventListener('input', syncViewerConfig);
+  el.addEventListener('change', syncViewerConfig);
+}
+
+syncViewerConfig();

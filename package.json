@@ -1,0 +1,112 @@
+{
+  "name": "universal-pdf-flipbook",
+  "version": "1.0.0",
+  "description": "A universal, zero-boilerplate, highly configurable 3D/book-curl PDF viewer library for Vanilla JS, Web Components, React, Vue, and any frontend framework.",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./react": {
+      "import": {
+        "types": "./dist/adapters/react.d.ts",
+        "default": "./dist/adapters/react.js"
+      },
+      "require": {
+        "types": "./dist/adapters/react.d.cts",
+        "default": "./dist/adapters/react.cjs"
+      }
+    },
+    "./vue": {
+      "import": {
+        "types": "./dist/adapters/vue.d.ts",
+        "default": "./dist/adapters/vue.js"
+      },
+      "require": {
+        "types": "./dist/adapters/vue.d.cts",
+        "default": "./dist/adapters/vue.cjs"
+      }
+    },
+    "./web-component": {
+      "import": {
+        "types": "./dist/web-component.d.ts",
+        "default": "./dist/web-component.js"
+      },
+      "require": {
+        "types": "./dist/web-component.d.cts",
+        "default": "./dist/web-component.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "sideEffects": [
+    "./dist/web-component.js",
+    "./dist/web-component.cjs"
+  ],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "author": {
+    "name": "Ahmed Fayyaz",
+    "email": "iamahmedfayyaz@gmail.com",
+    "url": "https://ahmedfayyaz.vercel.app"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "demo:gen-pdf": "node scripts/generate-sample-pdf.mjs",
+    "demo": "vite example"
+  },
+  "keywords": [
+    "pdf",
+    "pdf-viewer",
+    "flipbook",
+    "page-curl",
+    "book-viewer",
+    "pdfjs",
+    "web-component",
+    "react",
+    "vue",
+    "typescript",
+    "universal"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "pdfjs-dist": "^4.10.38"
+  },
+  "peerDependencies": {
+    "react": ">=17.0.0",
+    "vue": ">=3.2.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "react": "^19.0.0",
+    "tsup": "^8.4.0",
+    "typescript": "^5.7.3",
+    "vite": "^6.0.0",
+    "vitest": "^3.0.0",
+    "vue": "^3.5.13"
+  }
+}
