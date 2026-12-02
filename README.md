@@ -142,13 +142,71 @@ sequenceDiagram
 
 ---
 
-## Installation
+## Direct Installation Into Any Project
+
+Install the published package directly from **npm** ([`universal-pdf-flipbook`](https://www.npmjs.com/package/universal-pdf-flipbook)):
 
 ```bash
+# npm
 npm install universal-pdf-flipbook
+
+# yarn
+yarn add universal-pdf-flipbook
+
+# pnpm
+pnpm add universal-pdf-flipbook
+
+# bun
+bun add universal-pdf-flipbook
 ```
 
-> `pdfjs-dist` is bundled as a runtime dependency. `react` (`>=17`) and `vue` (`>=3.2`) are optional peer dependencies — only install them if you import `/react` or `/vue`.
+> `pdfjs-dist` is bundled as a runtime dependency. `react` (`>=17`) and `vue` (`>=3.2`) are optional peer dependencies — only install them if you import `universal-pdf-flipbook/react` or `universal-pdf-flipbook/vue`.
+
+### Option A: Package Entrypoints (Bundlers: Vite, Webpack, Next.js, Nuxt, Angular, SvelteKit)
+
+| Framework / Environment | Import Path |
+| --- | --- |
+| **Vanilla JS / TypeScript** | `import { createPdfFlipbook } from 'universal-pdf-flipbook'` |
+| **Web Component (Any HTML / Framework)** | `import 'universal-pdf-flipbook/web-component'` |
+| **React / Next.js (`'use client'`)** | `import { PdfFlipbook, usePdfFlipbook } from 'universal-pdf-flipbook/react'` |
+| **Vue 3 / Nuxt** | `import { PdfFlipbook } from 'universal-pdf-flipbook/vue'` |
+
+### Option B: Direct CDN Import (Zero Bundler / Plain HTML)
+
+Drop directly into any HTML file without installing Node or a bundler:
+
+```html
+<div id="pdf-viewer" style="width: 100%; height: 680px;"></div>
+
+<script type="module">
+  import { createPdfFlipbook } from 'https://esm.sh/universal-pdf-flipbook';
+
+  createPdfFlipbook('#pdf-viewer', {
+    source: '/sample.pdf',
+    book: { coverMode: 'generated', coverColor: '#2e7d32' },
+  });
+</script>
+```
+
+Or using the **Web Component** over CDN:
+
+```html
+<script type="module" src="https://esm.sh/universal-pdf-flipbook/web-component"></script>
+
+<universal-pdf-viewer
+  src="/sample.pdf"
+  cover-mode="generated"
+  cover-preset="classic-cloth"
+  cover-color="#2e7d32"
+  style="width: 100%; height: 680px;"
+></universal-pdf-viewer>
+```
+
+### Option C: Install Directly From GitHub
+
+```bash
+npm install github:Ahmedz182/PDF-Flip-Book
+```
 
 ---
 
@@ -228,9 +286,13 @@ import 'universal-pdf-flipbook/web-component';
 ></universal-pdf-viewer>
 ```
 
-### 4. React
+### 4. React / Next.js
+
+> In **Next.js App Router**, add `'use client';` at the top of your component file (or load via `next/dynamic(..., { ssr: false })`) because PDF rendering uses browser `<canvas>`.
 
 ```tsx
+'use client';
+
 import { PdfFlipbook, usePdfFlipbook } from 'universal-pdf-flipbook/react';
 
 export function BookReader() {
