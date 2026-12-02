@@ -13,8 +13,8 @@ export const DEFAULT_CONFIG: ResolvedViewerConfig = {
   rtl: false,
   book: {
     enabled: true,
-    coverColor: '#2e7d32',
-    coverAccentColor: '#1b5e20',
+    coverColor: '#141518',
+    coverAccentColor: '#090a0c',
     coverPadding: 14,
     coverRadius: 6,
     spineShadow: 0.36,

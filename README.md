@@ -236,6 +236,38 @@ Download and install **PDF Flip Book** as a standalone native macOS PDF viewer a
 
 ---
 
+## Linux Desktop App (`.deb` / `.AppImage` / `.tar.gz`)
+
+Download and install **PDF Flip Book** as a lightweight native Linux PDF reader (built with C + GTK3 + WebKit2GTK, ~1.5 MB):
+
+- **Direct Public Downloads (`x86_64`):**
+  - **Ubuntu / Debian / Pop!_OS (`.deb`):**
+    👉 **[Download PDF-Flip-Book-linux-x86_64.deb](https://github.com/Ahmedz182/PDF-Flip-Book/releases/latest/download/PDF-Flip-Book-linux-x86_64.deb)**
+    ```bash
+    sudo apt install ./PDF-Flip-Book-linux-x86_64.deb
+    ```
+  - **Universal AppImage (Fedora / Arch / Any Distro):**
+    👉 **[Download PDF-Flip-Book-linux-x86_64.AppImage](https://github.com/Ahmedz182/PDF-Flip-Book/releases/latest/download/PDF-Flip-Book-linux-x86_64.AppImage)**
+    ```bash
+    chmod +x PDF-Flip-Book-linux-x86_64.AppImage
+    ./PDF-Flip-Book-linux-x86_64.AppImage
+    ```
+  - **Portable Tarball (`.tar.gz`):**
+    👉 **[Download PDF-Flip-Book-linux-x86_64.tar.gz](https://github.com/Ahmedz182/PDF-Flip-Book/releases/latest/download/PDF-Flip-Book-linux-x86_64.tar.gz)**
+    ```bash
+    tar -xzf PDF-Flip-Book-linux-x86_64.tar.gz
+    ./PDF-Flip-Book-*/install.sh
+    ```
+
+- **Build Locally on Linux:**
+  ```bash
+  sudo apt-get install -y build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev
+  npm run linux:build
+  ```
+  This creates `dist-linux/PDF-Flip-Book-linux-x86_64.deb` and `dist-linux/PDF-Flip-Book-linux-x86_64.tar.gz` (plus `.AppImage` when `appimagetool` is installed).
+
+---
+
 ## Usage Examples
 
 ### 1. Vanilla JS / TypeScript
@@ -379,16 +411,17 @@ import { PdfFlipbook } from 'universal-pdf-flipbook/vue';
 | `book.coverPreset` | `'classic-cloth' \| 'minimal-modern' \| 'leather-folio' \| 'gradient-glass' \| 'bold-typography'` | `'classic-cloth'` | Built-in hardcover design preset for front & back covers |
 | `book.coverTitle` | `string` | auto PDF title | Override front cover title (defaults to PDF metadata or filename) |
 | `book.backCoverTitle` | `string` | auto / `Finis` | Override back cover title |
-| `book.coverColor` | `string` | `'#2e7d32'` | Hardcover base color |
+| `book.coverColor` | `string` | `'#141518'` | Hardcover base color (`Classic Black` default) |
 | `book.closeAtEnds` | `boolean` | `true` | Render start/end spreads as a centered closed book |
 | `pageDarkMode` | `boolean \| 'auto' \| Partial<PageDarkModeConfig>` | `'auto'` | Darkens rendered PDF pages (`'smart'`, `'invert'`, or `'sepia-dark'`) |
 | `annotations` | `Partial<AnnotationsConfig>` | `{ enabled: true, editable: false }` | Text-snapped highlights, underline, inline text, sticky notes, pen, shapes, eraser, undo/redo, JSON export |
 | `controls.showSearch` | `boolean` | `true` | Built-in PDF text search (`⌘F` / `Ctrl+F`, `viewer.search(query)`, match highlights & jump) |
+| `zoom` | `Partial<ZoomConfig>` | `{ min: 0.5, max: 5, step: 0.25 }` | Zoom range (`50%–500%`), pinch/wheel zoom, and drag-to-pan when zoomed |
 | `copyright` | `boolean \| string \| Partial<CopyrightConfig>` | `{ enabled: true, showAtEnd: true, showOnPages: false }` | Clickable copyright line at book end (and optionally on all pages) |
 | `pdfOnly` | `boolean` | `false` | Chromeless mode showing only the PDF without toolbars, arrows, or padding |
 | `transparent` | `boolean` | `false` | Transparent background for seamless host integration |
 | `rtl` | `boolean` | `false` | Right-to-left reading direction |
-| `theme` | `'light' \| 'dark' \| 'auto' \| CustomThemeTokens` | `'light'` | UI theme preset or custom CSS variable tokens |
+| `theme` | `'light' \| 'dark' \| 'yellow' \| 'auto' \| CustomThemeTokens` | `'light'` | UI theme preset (including Warm Yellow) or custom CSS variable tokens |
 
 ---
 

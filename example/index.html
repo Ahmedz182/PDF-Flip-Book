@@ -12,9 +12,9 @@
         <div class="demo-brand">
           <div class="demo-logo" aria-hidden="true">
             <svg viewBox="0 0 36 36" fill="none">
-              <rect x="2" y="2" width="32" height="32" rx="8" fill="#eaf3ec" stroke="#cde0d1" stroke-width="1"/>
-              <rect x="8" y="6" width="20" height="24" rx="3" fill="#2e7d32"/>
-              <rect x="8" y="6" width="3.5" height="24" rx="1.5" fill="#1b5e20"/>
+              <rect x="2" y="2" width="32" height="32" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+              <rect x="8" y="6" width="20" height="24" rx="3" fill="#141518"/>
+              <rect x="8" y="6" width="3.5" height="24" rx="1.5" fill="#090a0c"/>
               <rect x="12.5" y="9" width="12.5" height="18" rx="1.5" stroke="#e8c97a" stroke-width="1.2"/>
               <line x1="15.5" y1="15.5" x2="22" y2="15.5" stroke="#e8c97a" stroke-width="1.6" stroke-linecap="round"/>
               <line x1="16.8" y1="18.5" x2="20.7" y2="18.5" stroke="#e8c97a" stroke-width="1.3" stroke-linecap="round"/>
@@ -25,7 +25,7 @@
           <div class="demo-brand-text">
             <div class="demo-title-row">
               <h1>PDF Flip Book</h1>
-              <span class="demo-badge">v1.0.2</span>
+              <span class="demo-badge">v1.0.4</span>
             </div>
             <span id="demo-doc-meta" class="demo-doc-meta">Loading document…</span>
           </div>
@@ -147,13 +147,14 @@
                   <span>Cover Color</span>
                   <div class="color-row">
                     <label class="color-picker-pill" title="Custom color">
-                      <input id="cfg-cover-color" type="color" value="#2e7d32" />
+                      <input id="cfg-cover-color" type="color" value="#141518" />
                     </label>
                     <div class="swatches">
-                      <button type="button" data-color="#2e7d32" style="background:#2e7d32" title="Classic Green" class="is-selected"></button>
+                      <button type="button" data-color="#141518" style="background:#141518" title="Classic Black" class="is-selected"></button>
+                      <button type="button" data-color="#eab308" style="background:#eab308" title="Golden Yellow"></button>
+                      <button type="button" data-color="#2e7d32" style="background:#2e7d32" title="Classic Green"></button>
                       <button type="button" data-color="#1e3a5f" style="background:#1e3a5f" title="Navy Cloth"></button>
                       <button type="button" data-color="#7f1d1d" style="background:#7f1d1d" title="Burgundy"></button>
-                      <button type="button" data-color="#27272a" style="background:#27272a" title="Charcoal"></button>
                       <button type="button" data-color="#5b21b6" style="background:#5b21b6" title="Royal Plum"></button>
                     </div>
                   </div>
@@ -275,6 +276,7 @@
                   <span>App Theme</span>
                   <select id="cfg-theme">
                     <option value="light" selected>Light</option>
+                    <option value="yellow">Warm Yellow</option>
                     <option value="dark">Dark</option>
                     <option value="auto">System Auto</option>
                   </select>

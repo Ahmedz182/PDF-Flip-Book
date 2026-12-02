@@ -1,0 +1,13 @@
+[Desktop Entry]
+Name=PDF Flip Book
+Comment=Realistic 3D Page-Curl PDF Flipbook Viewer
+GenericName=PDF Viewer
+Exec=pdf-flip-book %f
+Icon=pdf-flip-book
+Terminal=false
+Type=Application
+Categories=Office;Viewer;Graphics;
+MimeType=application/pdf;
+Keywords=pdf;flipbook;book;reader;viewer;
+StartupNotify=true
+StartupWMClass=pdf-flip-book

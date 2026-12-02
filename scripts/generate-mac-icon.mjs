@@ -114,7 +114,7 @@ export function generateMacIconPng(outPath, size = 1024) {
       const dBack = sdRoundedRect(x, y, bookX, bookY, bookW, bookH, bookR);
       const backA = 1 - smoothstep(-1.0, 1.0, dBack);
       if (backA > 0) {
-        blendRgba(pixels, idx, 23, 74, 30, backA);
+        blendRgba(pixels, idx, 18, 20, 24, backA);
       }
 
       const dPages = sdRoundedRect(x, y, pagesX, pagesY, pagesW, pagesH, pagesR);
@@ -124,18 +124,18 @@ export function generateMacIconPng(outPath, size = 1024) {
         blendRgba(pixels, idx, 241 + stripe, 238 + stripe, 230 + stripe, pagesA);
       }
 
-      // 4. Front green hardcover
+      // 4. Front obsidian black hardcover
       const dFront = sdRoundedRect(x, y, bookX, bookY, frontW, frontH, bookR);
       const frontA = 1 - smoothstep(-1.0, 1.0, dFront);
       if (frontA > 0) {
         const u = (x - bookX) / frontW;
         const v = (y - bookY) / frontH;
 
-        // Cloth weave texture + rich forest-green gradient
-        const weave = ((Math.sin(x * 0.65) + Math.sin(y * 0.65)) * 0.5) * 3.2;
-        let r = 48 - u * 12 - v * 10 + weave;
-        let g = 132 - u * 24 - v * 20 + weave;
-        let b = 54 - u * 12 - v * 10 + weave;
+        // Cloth weave texture + sleek obsidian-black gradient
+        const weave = ((Math.sin(x * 0.65) + Math.sin(y * 0.65)) * 0.5) * 2.8;
+        let r = 34 - u * 12 - v * 10 + weave;
+        let g = 36 - u * 12 - v * 10 + weave;
+        let b = 42 - u * 12 - v * 10 + weave;
 
         // Raised curved spine & hinge groove on left side
         if (u < 0.14) {

@@ -42,6 +42,17 @@ export const VIEWER_CSS = `
   --upv-muted: #94a3b8;
 }
 
+.upv-root[data-theme="yellow"] {
+  --upv-bg: #fef3c7;
+  --upv-toolbar-bg: rgba(254, 249, 195, 0.94);
+  --upv-toolbar-text: #422006;
+  --upv-toolbar-hover: rgba(180, 83, 9, 0.11);
+  --upv-accent: #ca8a04;
+  --upv-border: rgba(180, 83, 9, 0.22);
+  --upv-panel-bg: #fefce8;
+  --upv-muted: #854d0e;
+}
+
 .upv-root[data-transparent="true"] {
   --upv-bg: transparent;
 }

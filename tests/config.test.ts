@@ -12,6 +12,7 @@ describe('mergeConfig', () => {
     });
 
     expect(cfg.book.coverColor).toBe('#1e3a5f');
+    expect(DEFAULT_CONFIG.book.coverColor).toBe('#141518');
     expect(cfg.book.enabled).toBe(DEFAULT_CONFIG.book.enabled);
     expect(cfg.book.closeAtEnds).toBe(true);
     expect(cfg.curl.duration).toBe(450);
@@ -27,6 +28,7 @@ describe('mergeConfig', () => {
     expect(cfg.zoom.min).toBe(0.5);
     expect(cfg.zoom.max).toBe(5);
     expect(cfg.zoom.step).toBe(0.25);
+    expect(mergeConfig({ theme: 'yellow' }).theme).toBe('yellow');
   });
 
   it('supports string and boolean shorthands for copyright', () => {

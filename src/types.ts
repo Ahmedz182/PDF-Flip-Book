@@ -2,7 +2,7 @@ export type ViewMode = 'book' | 'single' | 'auto';
 export type ResolvedViewMode = 'book' | 'single';
 export type ToolbarPosition = 'top' | 'bottom' | 'floating' | 'none';
 export type BacksideMode = 'next-page' | 'translucent' | 'paper';
-export type ThemeMode = 'light' | 'dark' | 'auto';
+export type ThemeMode = 'light' | 'dark' | 'yellow' | 'auto';
 export type PageDarkModeStyle = 'smart' | 'invert' | 'sepia-dark';
 export type BookCoverMode = 'generated' | 'first-page' | 'image' | 'none';
 export type BookCoverPreset =
@@ -372,7 +372,7 @@ export interface ViewerConfig extends ViewerCallbacks {
   controls?: Partial<ControlsConfig>;
   /** PDF rendering & caching options. */
   rendering?: Partial<RenderingConfig>;
-  /** Visual theme ('light' | 'dark' | 'auto' | custom token overrides). */
+  /** Visual theme ('light' | 'dark' | 'yellow' | 'auto' | custom token overrides). */
   theme?: ThemeMode | CustomThemeTokens;
   /** Dark-mode rendering for the PDF page content itself (true | false | 'auto' | detailed config). */
   pageDarkMode?: boolean | 'auto' | Partial<PageDarkModeConfig>;

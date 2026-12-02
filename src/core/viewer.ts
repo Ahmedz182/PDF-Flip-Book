@@ -176,7 +176,7 @@ export class PdfFlipbookViewer {
   private pdfAuthor?: string;
   private defaultAspectRatio = 0.72;
   private resolvedMode: ResolvedViewMode = 'book';
-  private resolvedTheme: 'light' | 'dark' = 'light';
+  private resolvedTheme: 'light' | 'dark' | 'yellow' = 'light';
   private spreads: SpreadInfo[] = [];
   private currentSpreadIndex = 0;
   private currentPage = 1;
@@ -353,7 +353,7 @@ export class PdfFlipbookViewer {
     this.rootEl.dataset.toolbar = toolbarPos;
     this.toolbarEl.hidden = toolbarPos === 'none';
 
-    let resolvedTheme: 'light' | 'dark' = 'light';
+    let resolvedTheme: 'light' | 'dark' | 'yellow' = 'light';
     if (typeof theme === 'string') {
       if (theme === 'auto') {
         resolvedTheme =
@@ -369,11 +369,13 @@ export class PdfFlipbookViewer {
       resolvedTheme =
         theme.mode === 'dark'
           ? 'dark'
-          : theme.mode === 'auto' &&
-              typeof window !== 'undefined' &&
-              window.matchMedia?.('(prefers-color-scheme: dark)').matches
-            ? 'dark'
-            : 'light';
+          : theme.mode === 'yellow'
+            ? 'yellow'
+            : theme.mode === 'auto' &&
+                typeof window !== 'undefined' &&
+                window.matchMedia?.('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light';
       this.setCustomVar('--upv-bg', theme.background);
       this.setCustomVar('--upv-toolbar-bg', theme.toolbarBg);
       this.setCustomVar('--upv-toolbar-text', theme.toolbarText);

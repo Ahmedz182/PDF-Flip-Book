@@ -16,8 +16,8 @@ const viewer = createPdfFlipbook('#viewer-container', {
   pdfOnly: startPdfOnly,
   book: {
     enabled: true,
-    coverColor: '#2e7d32',
-    coverAccentColor: '#1b5e20',
+    coverColor: '#141518',
+    coverAccentColor: '#090a0c',
     pageStackEdges: true,
     dropShadow: true,
     spineShadow: 0.36,
@@ -114,12 +114,19 @@ if (startPdfOnly) {
 
 function syncOuterThemeUi(): void {
   const val = themeSelect.value;
-  const isDark =
+  let resolved: 'light' | 'dark' | 'yellow' = 'light';
+  if (val === 'yellow') {
+    resolved = 'yellow';
+  } else if (
     val === 'dark' ||
     (val === 'auto' &&
-      window.matchMedia?.('(prefers-color-scheme: dark)').matches);
-  document.body.dataset.theme = isDark ? 'dark' : 'light';
-  headerThemeLabel.textContent = isDark ? 'Light' : 'Dark';
+      window.matchMedia?.('(prefers-color-scheme: dark)').matches)
+  ) {
+    resolved = 'dark';
+  }
+  document.body.dataset.theme = resolved;
+  headerThemeLabel.textContent =
+    resolved === 'light' ? 'Yellow' : resolved === 'yellow' ? 'Dark' : 'Light';
 }
 
 function syncViewerConfig(): void {
@@ -227,7 +234,9 @@ headerSearchBtn.addEventListener('click', () => {
 });
 
 headerThemeBtn.addEventListener('click', () => {
-  themeSelect.value = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
+  const curr = document.body.dataset.theme;
+  themeSelect.value =
+    curr === 'light' ? 'yellow' : curr === 'yellow' ? 'dark' : 'light';
   syncViewerConfig();
 });
 
@@ -249,7 +258,7 @@ cfgResetBtn.addEventListener('click', () => {
   coverPresetSelect.value = 'classic-cloth';
   coverTitleInput.value = '';
   backCoverTitleInput.value = '';
-  coverColor.value = '#2e7d32';
+  coverColor.value = '#141518';
   spineShadow.value = '0.36';
   curlEnabled.checked = true;
   cornerHint.checked = true;
@@ -351,11 +360,13 @@ for (const el of [
 
 syncViewerConfig();
 
-// Native macOS WKWebView integration bridge
+// Native desktop (macOS WKWebView & Linux WebKit2GTK) integration bridge
 declare global {
   interface Window {
+    __desktopApp?: boolean;
     __macFlipbook?: typeof viewer;
     __openMacPdf?: (url: string) => void;
+    __openDesktopPdf?: (url: string) => void;
     webkit?: {
       messageHandlers?: {
         macApp?: {
@@ -367,9 +378,11 @@ declare global {
 }
 
 window.__macFlipbook = viewer;
-window.__openMacPdf = (url: string) => {
+const openPdfFromDesktop = (url: string) => {
   void viewer.load(url);
 };
+window.__openMacPdf = openPdfFromDesktop;
+window.__openDesktopPdf = openPdfFromDesktop;
 
 // Support dragging & dropping a PDF directly onto the window
 window.addEventListener('dragover', (e) => {
@@ -383,8 +396,8 @@ window.addEventListener('drop', (e) => {
   }
 });
 
-// When inside the macOS app, let the Config drawer start collapsed for a clean native reader look
-if (window.webkit?.messageHandlers?.macApp) {
+// When inside a native desktop app, collapse the Config drawer for a clean reader look
+if (window.__desktopApp || window.webkit?.messageHandlers?.macApp) {
   configDrawer.classList.add('is-hidden');
   toggleConfigBtn.setAttribute('aria-expanded', 'false');
 }

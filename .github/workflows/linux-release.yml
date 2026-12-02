@@ -1,0 +1,88 @@
+name: Build Linux App (.deb / .AppImage / .tar.gz)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/**'
+      - 'example/**'
+      - 'linux/**'
+      - 'scripts/build-linux-app.mjs'
+      - 'scripts/generate-mac-icon.mjs'
+      - '.github/workflows/linux-release.yml'
+      - 'package.json'
+    tags:
+      - 'v*.*.*'
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  linux-packages:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Linux GTK3 & WebKit2GTK dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
+            pkg-config \
+            dpkg \
+            file \
+            libgtk-3-dev \
+            libwebkit2gtk-4.1-dev \
+            xvfb
+
+      - name: Install appimagetool
+        run: |
+          curl -fsSL -o /tmp/appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x /tmp/appimagetool
+          echo "APPIMAGETOOL=/tmp/appimagetool" >> "$GITHUB_ENV"
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Build Linux desktop packages
+        run: npm run linux:build
+
+      - name: Smoke test Linux binary & DEB package
+        run: |
+          dpkg-deb -I dist-linux/PDF-Flip-Book-linux-x86_64.deb
+          tar -tzf dist-linux/PDF-Flip-Book-linux-x86_64.tar.gz | head -n 20
+          mkdir -p /tmp/linux-smoke
+          tar -xzf dist-linux/PDF-Flip-Book-linux-x86_64.tar.gz -C /tmp/linux-smoke
+          /tmp/linux-smoke/PDF-Flip-Book-*/bin/pdf-flip-book --version
+          /tmp/linux-smoke/PDF-Flip-Book-*/bin/pdf-flip-book --help
+          rm -rf /tmp/linux-smoke
+
+      - name: Upload Linux workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: PDF-Flip-Book-Linux
+          path: |
+            dist-linux/PDF-Flip-Book-linux-*.deb
+            dist-linux/PDF-Flip-Book-linux-*.AppImage
+            dist-linux/PDF-Flip-Book-linux-*.tar.gz
+
+      - name: Attach Linux packages to GitHub Release (on tag or release)
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist-linux/PDF-Flip-Book-linux-*.deb
+            dist-linux/PDF-Flip-Book-linux-*.AppImage
+            dist-linux/PDF-Flip-Book-linux-*.tar.gz

@@ -40,6 +40,27 @@ body[data-theme="dark"] {
   --switch-off: #334155;
 }
 
+body[data-theme="yellow"] {
+  background: #fef3c7;
+  color: #422006;
+  --hdr-bg: rgba(254, 249, 195, 0.95);
+  --hdr-border: rgba(180, 83, 9, 0.22);
+  --hdr-text: #422006;
+  --hdr-muted: #854d0e;
+  --panel-bg: #fefce8;
+  --card-bg: #fffbeb;
+  --card-border: rgba(180, 83, 9, 0.18);
+  --btn-bg: #fef9c3;
+  --btn-hover: #fde68a;
+  --btn-border: rgba(180, 83, 9, 0.28);
+  --badge-bg: rgba(234, 179, 8, 0.24);
+  --badge-text: #713f12;
+  --badge-border: rgba(202, 138, 4, 0.45);
+  --accent: #ca8a04;
+  --accent-soft: rgba(234, 179, 8, 0.22);
+  --switch-off: #d6c58f;
+}
+
 * {
   box-sizing: border-box;
 }
