@@ -469,4 +469,4 @@ npm run demo
 
 ## Copyright & License
 
-MIT License — Copyright (c) 2026 [**Ahmed Fayyaz**](https://ahmedfayyaz.vercel.app) (<mailto:iamahmedfayyaz@gmail.com>). See [LICENSE](./LICENSE).
+MIT License — Copyright (c) 2026 [**Ahmed Fayyaz**](https://ahmedfayyaz.vercel.app) ([iamahmedfayyaz@gmail.com](mailto:iamahmedfayyaz@gmail.com)). See [LICENSE](./LICENSE).
