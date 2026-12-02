@@ -6,6 +6,7 @@ import type {
   BookCoverPreset,
   PdfAnnotation,
   PdfSource,
+  SearchMatch,
   ThemeMode,
   ToolbarPosition,
   ViewMode,
@@ -135,6 +136,7 @@ export class UniversalPdfViewerElement extends HTMLElement {
     viewer.on('error', (d) => forward('error', d));
     viewer.on('annotationsChange', (d) => forward('annotations-change', d));
     viewer.on('editModeChange', (d) => forward('edit-mode-change', d));
+    viewer.on('search', (d) => forward('search', d));
   }
 
   private buildConfig(): ViewerConfig {
@@ -340,6 +342,26 @@ export class UniversalPdfViewerElement extends HTMLElement {
 
   public setPdfOnly(pdfOnly: boolean): void {
     this.viewerInstance?.setPdfOnly(pdfOnly);
+  }
+
+  public search(query: string): Promise<SearchMatch[]> {
+    return this.viewerInstance?.search(query) ?? Promise.resolve([]);
+  }
+
+  public nextSearchResult(): void {
+    this.viewerInstance?.nextSearchResult();
+  }
+
+  public prevSearchResult(): void {
+    this.viewerInstance?.prevSearchResult();
+  }
+
+  public clearSearch(): void {
+    this.viewerInstance?.clearSearch();
+  }
+
+  public toggleSearch(force?: boolean): void {
+    this.viewerInstance?.toggleSearch(force);
   }
 }
 

@@ -1,6 +1,6 @@
 {
   "name": "universal-pdf-flipbook",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "A universal, zero-boilerplate, highly configurable 3D/book-curl PDF viewer library for Vanilla JS, Web Components, React, Vue, and any frontend framework.",
   "type": "module",
   "main": "./dist/index.cjs",

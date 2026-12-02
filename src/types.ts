@@ -56,6 +56,13 @@ export interface NormalizedPoint {
   y: number;
 }
 
+export interface SearchMatch {
+  page: number;
+  rects: NormalizedRect[];
+  snippet: string;
+  matchIndex: number;
+}
+
 export interface PdfAnnotation {
   id: string;
   page: number;
@@ -246,6 +253,8 @@ export interface ControlsConfig {
   showSideArrows: boolean;
   /** Show edit/annotation mode toggle button in the toolbar. */
   showEditToggle: boolean;
+  /** Show PDF text search toggle button in the toolbar. */
+  showSearch: boolean;
   showPageInput: boolean;
   showZoom: boolean;
   showModeToggle: boolean;
@@ -281,6 +290,9 @@ export interface ViewerLabels {
   download: string;
   print: string;
   editMode: string;
+  search: string;
+  searchPlaceholder: string;
+  noMatches: string;
   loading: string;
   errorTitle: string;
   pageLabel: string;
@@ -332,6 +344,7 @@ export interface ViewerCallbacks {
   onError?: (payload: ViewerErrorPayload) => void;
   onAnnotationsChange?: (payload: { annotations: PdfAnnotation[] }) => void;
   onEditModeChange?: (payload: { editable: boolean }) => void;
+  onSearch?: (payload: { query: string; totalMatches: number; currentMatchIndex: number }) => void;
 }
 
 export interface ViewerConfig extends ViewerCallbacks {
@@ -420,4 +433,5 @@ export interface ViewerEventMap {
   error: ViewerErrorPayload;
   annotationsChange: { annotations: PdfAnnotation[] };
   editModeChange: { editable: boolean };
+  search: { query: string; totalMatches: number; currentMatchIndex: number };
 }

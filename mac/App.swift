@@ -267,6 +267,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         """, completionHandler: nil)
     }
 
+    @objc private func openSearch(_ sender: Any?) {
+        webView.evaluateJavaScript("window.__macFlipbook?.toggleSearch(true);", completionHandler: nil)
+    }
+
     @objc private func goFrontCover(_ sender: Any?) {
         webView.evaluateJavaScript("window.__macFlipbook?.goToCover('front');", completionHandler: nil)
     }
@@ -324,6 +328,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         fileItem.submenu = fileMenu
         fileMenu.addItem(withTitle: "Open PDF…", action: #selector(openFileDialog(_:)), keyEquivalent: "o")
         fileMenu.addItem(withTitle: "Open Sample Book", action: #selector(openSampleBook(_:)), keyEquivalent: "")
+        fileMenu.addItem(withTitle: "Find in PDF…", action: #selector(openSearch(_:)), keyEquivalent: "f")
         fileMenu.addItem(.separator())
         fileMenu.addItem(withTitle: "Close Window", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
 

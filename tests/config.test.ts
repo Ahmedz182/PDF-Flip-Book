@@ -22,6 +22,8 @@ describe('mergeConfig', () => {
     expect(cfg.copyright.enabled).toBe(true);
     expect(cfg.copyright.showAtEnd).toBe(true);
     expect(cfg.copyright.showOnPages).toBe(false);
+    expect(cfg.controls.showSearch).toBe(true);
+    expect(cfg.labels.searchPlaceholder).toBe('Search in PDF…');
   });
 
   it('supports string and boolean shorthands for copyright', () => {

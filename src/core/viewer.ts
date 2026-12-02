@@ -39,6 +39,7 @@ import type {
   PdfSource,
   ResolvedViewMode,
   ResolvedViewerConfig,
+  SearchMatch,
   ViewerConfig,
   ViewerEventMap,
 } from '../types';
@@ -139,6 +140,9 @@ export class PdfFlipbookViewer {
   private nextArrowBtn!: HTMLButtonElement;
   private toolbarEl!: HTMLDivElement;
   private editBarEl!: HTMLDivElement;
+  private searchBarEl!: HTMLDivElement;
+  private searchInputEl: HTMLInputElement | null = null;
+  private searchCountEl: HTMLSpanElement | null = null;
   private notePopoverEl!: HTMLDivElement;
   private overlayEl!: HTMLDivElement;
 
@@ -148,6 +152,7 @@ export class PdfFlipbookViewer {
   private modeBtnEl: HTMLButtonElement | null = null;
   private thumbsBtnEl: HTMLButtonElement | null = null;
   private editBtnEl: HTMLButtonElement | null = null;
+  private searchBtnEl: HTMLButtonElement | null = null;
   private fullscreenBtnEl: HTMLButtonElement | null = null;
   private prevBtnEl: HTMLButtonElement | null = null;
   private nextBtnEl: HTMLButtonElement | null = null;
@@ -182,6 +187,11 @@ export class PdfFlipbookViewer {
   private activeAnim: ActiveAnimation | null = null;
   private hoverHint: FlipRenderState | null = null;
   private pendingCopyrightUrl: string | null = null;
+  private searchOpen = false;
+  private searchQuery = '';
+  private searchMatches: SearchMatch[] = [];
+  private activeSearchIndex = -1;
+  private searchDebounceTimer: number | null = null;
   private renderScheduled = false;
   private destroyed = false;
 
@@ -262,6 +272,11 @@ export class PdfFlipbookViewer {
     this.editBarEl.className = 'upv-edit-bar';
     this.editBarEl.hidden = true;
 
+    this.searchBarEl = document.createElement('div');
+    this.searchBarEl.className = 'upv-search-bar';
+    this.searchBarEl.hidden = true;
+    this.buildSearchBar();
+
     this.notePopoverEl = document.createElement('div');
     this.notePopoverEl.className = 'upv-note-popover';
     this.notePopoverEl.hidden = true;
@@ -272,6 +287,7 @@ export class PdfFlipbookViewer {
       this.prevArrowBtn,
       this.nextArrowBtn,
       this.editBarEl,
+      this.searchBarEl,
       this.notePopoverEl,
     );
 
@@ -446,6 +462,17 @@ export class PdfFlipbookViewer {
       this.editBtnEl = null;
     }
 
+    if (controls.showSearch) {
+      const btn = this.makeBtn(ICONS.search, labels.search, () =>
+        this.toggleSearch(),
+      );
+      btn.setAttribute('aria-pressed', String(this.searchOpen));
+      this.searchBtnEl = btn;
+      leftGroup.appendChild(btn);
+    } else {
+      this.searchBtnEl = null;
+    }
+
     const centerGroup = document.createElement('div');
     centerGroup.className = 'upv-toolbar-group';
 
@@ -553,6 +580,7 @@ export class PdfFlipbookViewer {
       !this.config.pdfOnly;
 
     this.editBarEl.hidden = !show;
+    this.rootEl.dataset.editOpen = String(show);
     this.editBarEl.innerHTML = '';
     if (!show) return;
 
@@ -625,6 +653,69 @@ export class PdfFlipbookViewer {
     });
 
     this.editBarEl.append(undoBtn, redoBtn, clearBtn, exportBtn);
+  }
+
+  private buildSearchBar(): void {
+    this.searchBarEl.innerHTML = '';
+    const input = document.createElement('input');
+    input.type = 'search';
+    input.className = 'upv-search-input';
+    input.placeholder = this.config.labels.searchPlaceholder;
+    input.setAttribute('aria-label', this.config.labels.search);
+
+    const countSpan = document.createElement('span');
+    countSpan.className = 'upv-search-count';
+    countSpan.textContent = '';
+
+    const prevBtn = this.makeBtn(ICONS.chevronLeft, 'Previous match', () =>
+      this.prevSearchResult(),
+    );
+    const nextBtn = this.makeBtn(ICONS.chevronRight, 'Next match', () =>
+      this.nextSearchResult(),
+    );
+    const closeBtn = this.makeBtn(ICONS.close, 'Close search', () =>
+      this.toggleSearch(false),
+    );
+
+    input.addEventListener('input', () => {
+      if (this.searchDebounceTimer !== null) {
+        window.clearTimeout(this.searchDebounceTimer);
+      }
+      this.searchDebounceTimer = window.setTimeout(() => {
+        void this.search(input.value);
+      }, 180);
+    });
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (input.value !== this.searchQuery) {
+          void this.search(input.value);
+        } else if (e.shiftKey) {
+          this.prevSearchResult();
+        } else {
+          this.nextSearchResult();
+        }
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        this.toggleSearch(false);
+      }
+    });
+
+    this.searchInputEl = input;
+    this.searchCountEl = countSpan;
+    this.searchBarEl.append(input, countSpan, prevBtn, nextBtn, closeBtn);
+  }
+
+  private syncSearchCountUi(): void {
+    if (!this.searchCountEl) return;
+    if (!this.searchQuery.trim()) {
+      this.searchCountEl.textContent = '';
+    } else if (this.searchMatches.length === 0) {
+      this.searchCountEl.textContent = '0 / 0';
+    } else {
+      this.searchCountEl.textContent = `${this.activeSearchIndex + 1} / ${this.searchMatches.length}`;
+    }
   }
 
   private makeBtn(
@@ -1713,6 +1804,17 @@ export class PdfFlipbookViewer {
   };
 
   private handleKeyDown = (e: KeyboardEvent): void => {
+    if (
+      this.config.controls.keyboardNavigation &&
+      (e.metaKey || e.ctrlKey) &&
+      e.key.toLowerCase() === 'f' &&
+      !this.config.pdfOnly
+    ) {
+      e.preventDefault();
+      this.toggleSearch(true);
+      return;
+    }
+
     if (!this.config.controls.keyboardNavigation) return;
     const target = e.target as HTMLElement | null;
     if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) {
@@ -1854,6 +1956,10 @@ export class PdfFlipbookViewer {
     underneathPage: PageSlot;
     duration: number;
   }): void {
+    if (this.searchDebounceTimer !== null) {
+      window.clearTimeout(this.searchDebounceTimer);
+      this.searchDebounceTimer = null;
+    }
     if (this.activeAnim) {
       cancelAnimationFrame(this.activeAnim.rafId);
       this.activeAnim = null;
@@ -1948,6 +2054,10 @@ export class PdfFlipbookViewer {
       return;
     }
 
+    if (this.searchDebounceTimer !== null) {
+      window.clearTimeout(this.searchDebounceTimer);
+      this.searchDebounceTimer = null;
+    }
     if (this.activeAnim) {
       cancelAnimationFrame(this.activeAnim.rafId);
       this.activeAnim = null;
@@ -2049,6 +2159,9 @@ export class PdfFlipbookViewer {
     }
     if (this.editBtnEl) {
       this.editBtnEl.setAttribute('aria-pressed', String(this.editMode));
+    }
+    if (this.searchBtnEl) {
+      this.searchBtnEl.setAttribute('aria-pressed', String(this.searchOpen));
     }
 
     const canPrev = this.canStep('prev');
@@ -2265,6 +2378,17 @@ export class PdfFlipbookViewer {
         }
         return list;
       },
+      lookupSearchHighlights: (pageSlot) => {
+        if (typeof pageSlot !== 'number' || this.searchMatches.length === 0) {
+          return [];
+        }
+        return this.searchMatches
+          .filter((m) => m.page === pageSlot)
+          .map((m) => ({
+            rects: m.rects,
+            isActive: m.matchIndex === this.activeSearchIndex,
+          }));
+      },
       lookupCoverHits: (side, w, h) => {
         return this.coverCache.getCoverEntry({
           side,
@@ -2413,6 +2537,9 @@ export class PdfFlipbookViewer {
     this.config.source = source;
     this.thumbnailsRendered = false;
     this.thumbsEl.innerHTML = '';
+    this.searchMatches = [];
+    this.activeSearchIndex = -1;
+    this.syncSearchCountUi();
     this.showLoading();
 
     try {
@@ -2657,6 +2784,89 @@ export class PdfFlipbookViewer {
     return this.annotationStore.exportJson();
   }
 
+  public toggleSearch(force?: boolean): void {
+    if (this.config.pdfOnly) return;
+    this.searchOpen = force ?? !this.searchOpen;
+    this.searchBarEl.hidden = !this.searchOpen;
+    this.syncToolbarState();
+    if (this.searchOpen) {
+      setTimeout(() => {
+        this.searchInputEl?.focus();
+        this.searchInputEl?.select();
+      }, 0);
+    }
+  }
+
+  public async search(query: string): Promise<SearchMatch[]> {
+    this.searchQuery = query;
+    if (this.searchInputEl && this.searchInputEl.value !== query) {
+      this.searchInputEl.value = query;
+    }
+    if (!query.trim()) {
+      this.searchMatches = [];
+      this.activeSearchIndex = -1;
+      this.syncSearchCountUi();
+      this.scheduleRender();
+      this.emitSearchEvent();
+      return [];
+    }
+
+    const matches = await this.engine.searchText(query);
+    if (this.destroyed || this.searchQuery !== query) return matches;
+
+    this.searchMatches = matches;
+    this.activeSearchIndex = matches.length > 0 ? 0 : -1;
+    this.syncSearchCountUi();
+    if (matches.length > 0) {
+      void this.goToPage(matches[0].page);
+    }
+    this.scheduleRender();
+    this.emitSearchEvent();
+    return matches;
+  }
+
+  public nextSearchResult(): void {
+    if (this.searchMatches.length === 0) return;
+    this.activeSearchIndex = (this.activeSearchIndex + 1) % this.searchMatches.length;
+    this.syncSearchCountUi();
+    const match = this.searchMatches[this.activeSearchIndex];
+    void this.goToPage(match.page);
+    this.scheduleRender();
+    this.emitSearchEvent();
+  }
+
+  public prevSearchResult(): void {
+    if (this.searchMatches.length === 0) return;
+    this.activeSearchIndex =
+      (this.activeSearchIndex - 1 + this.searchMatches.length) %
+      this.searchMatches.length;
+    this.syncSearchCountUi();
+    const match = this.searchMatches[this.activeSearchIndex];
+    void this.goToPage(match.page);
+    this.scheduleRender();
+    this.emitSearchEvent();
+  }
+
+  public clearSearch(): void {
+    this.searchQuery = '';
+    this.searchMatches = [];
+    this.activeSearchIndex = -1;
+    if (this.searchInputEl) this.searchInputEl.value = '';
+    this.syncSearchCountUi();
+    this.scheduleRender();
+    this.emitSearchEvent();
+  }
+
+  private emitSearchEvent(): void {
+    const payload = {
+      query: this.searchQuery,
+      totalMatches: this.searchMatches.length,
+      currentMatchIndex: this.activeSearchIndex,
+    };
+    this.emit('search', payload);
+    this.config.onSearch?.(payload);
+  }
+
   public toggleThumbnails(force?: boolean): void {
     if (this.config.pdfOnly) return;
     this.thumbnailsOpen = force ?? !this.thumbnailsOpen;
@@ -2864,6 +3074,10 @@ export class PdfFlipbookViewer {
   public async destroy(): Promise<void> {
     if (this.destroyed) return;
     this.destroyed = true;
+    if (this.searchDebounceTimer !== null) {
+      window.clearTimeout(this.searchDebounceTimer);
+      this.searchDebounceTimer = null;
+    }
     if (this.activeAnim) {
       cancelAnimationFrame(this.activeAnim.rafId);
       this.activeAnim = null;

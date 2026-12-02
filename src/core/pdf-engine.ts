@@ -2,10 +2,20 @@ import * as pdfjsLib from 'pdfjs-dist';
 import type { PDFDocumentLoadingTask, PDFDocumentProxy, RenderTask } from 'pdfjs-dist/types/src/display/api';
 import type {
   CustomPageSource,
+  NormalizedRect,
   PdfSource,
   ProgressPayload,
   RenderingConfig,
+  SearchMatch,
 } from '../types';
+
+export interface IndexedTextItem {
+  str: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
 
 function configureWorker(workerSrc?: string): void {
   if (workerSrc) {
@@ -91,7 +101,7 @@ export class PdfDocumentEngine {
   private inFlight = new Map<string, Promise<HTMLCanvasElement>>();
   private activeRenderTasks = new Set<RenderTask>();
   private aspectCache = new Map<number, number>();
-  private textRectCache = new Map<number, Array<{ x: number; y: number; w: number; h: number }>>();
+  private textItemCache = new Map<number, IndexedTextItem[]>();
   private renderingConfig: RenderingConfig;
   private destroyed = false;
 
@@ -356,10 +366,8 @@ export class PdfDocumentEngine {
     return canvas;
   }
 
-  public async getTextRects(
-    pageNumber: number,
-  ): Promise<Array<{ x: number; y: number; w: number; h: number }>> {
-    const cached = this.textRectCache.get(pageNumber);
+  public async getTextItems(pageNumber: number): Promise<IndexedTextItem[]> {
+    const cached = this.textItemCache.get(pageNumber);
     if (cached) return cached;
     if (!this.pdfDoc) return [];
 
@@ -367,7 +375,7 @@ export class PdfDocumentEngine {
       const page = await this.pdfDoc.getPage(pageNumber);
       const viewport = page.getViewport({ scale: 1 });
       const content = await page.getTextContent();
-      const rects: Array<{ x: number; y: number; w: number; h: number }> = [];
+      const items: IndexedTextItem[] = [];
       const vw = Math.max(1, viewport.width);
       const vh = Math.max(1, viewport.height);
 
@@ -381,7 +389,8 @@ export class PdfDocumentEngine {
         const w = itemWidth / vw;
         const h = (fontHeight * 1.1) / vh;
         if (w > 0 && h > 0) {
-          rects.push({
+          items.push({
+            str: item.str,
             x: Math.max(0, Math.min(1, x)),
             y: Math.max(0, Math.min(1, y)),
             w: Math.max(0.002, Math.min(1, w)),
@@ -390,11 +399,78 @@ export class PdfDocumentEngine {
         }
       }
 
-      this.textRectCache.set(pageNumber, rects);
-      return rects;
+      this.textItemCache.set(pageNumber, items);
+      return items;
     } catch {
       return [];
     }
+  }
+
+  public async getTextRects(pageNumber: number): Promise<NormalizedRect[]> {
+    const items = await this.getTextItems(pageNumber);
+    return items.map(({ x, y, w, h }) => ({ x, y, w, h }));
+  }
+
+  public async searchText(query: string): Promise<SearchMatch[]> {
+    const q = query.trim().toLowerCase();
+    if (!q) return [];
+    const total = this.getTotalPages();
+    const results: SearchMatch[] = [];
+
+    for (let p = 1; p <= total; p++) {
+      const items = await this.getTextItems(p);
+      if (items.length === 0) continue;
+
+      let fullText = '';
+      const spans: Array<{ start: number; end: number; item: IndexedTextItem }> = [];
+      for (const item of items) {
+        if (fullText.length > 0 && !fullText.endsWith(' ')) {
+          fullText += ' ';
+        }
+        const start = fullText.length;
+        fullText += item.str;
+        const end = fullText.length;
+        spans.push({ start, end, item });
+      }
+
+      const lower = fullText.toLowerCase();
+      let from = 0;
+      while (from < lower.length) {
+        const hitIdx = lower.indexOf(q, from);
+        if (hitIdx < 0) break;
+        const hitEnd = hitIdx + q.length;
+
+        const rects: NormalizedRect[] = [];
+        for (const sp of spans) {
+          if (sp.end <= hitIdx || sp.start >= hitEnd) continue;
+          const len = Math.max(1, sp.end - sp.start);
+          const fStart = Math.max(0, (hitIdx - sp.start) / len);
+          const fEnd = Math.min(1, (hitEnd - sp.start) / len);
+          const subX = sp.item.x + sp.item.w * fStart;
+          const subW = Math.max(0.004, sp.item.w * (fEnd - fStart));
+          rects.push({ x: subX, y: sp.item.y, w: subW, h: sp.item.h });
+        }
+
+        if (rects.length > 0) {
+          const snipStart = Math.max(0, hitIdx - 28);
+          const snipEnd = Math.min(fullText.length, hitEnd + 36);
+          const snippet =
+            (snipStart > 0 ? '…' : '') +
+            fullText.slice(snipStart, snipEnd).trim() +
+            (snipEnd < fullText.length ? '…' : '');
+          results.push({
+            page: p,
+            rects,
+            snippet,
+            matchIndex: results.length,
+          });
+        }
+
+        from = hitIdx + Math.max(1, q.length);
+      }
+    }
+
+    return results;
   }
 
   public async renderThumbnail(
@@ -479,7 +555,7 @@ export class PdfDocumentEngine {
     this.inFlight.clear();
     this.cache.clear();
     this.aspectCache.clear();
-    this.textRectCache.clear();
+    this.textItemCache.clear();
     this.customSource = null;
 
     if (this.loadingTask) {

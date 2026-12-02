@@ -53,6 +53,10 @@ const $ = <T extends HTMLElement>(id: string) =>
   document.getElementById(id) as T;
 
 const demoHeader = document.querySelector<HTMLElement>('.demo-header');
+const docMetaEl = $<HTMLSpanElement>('demo-doc-meta');
+const headerSearchBtn = $<HTMLButtonElement>('header-search-btn');
+const headerThemeBtn = $<HTMLButtonElement>('header-theme-btn');
+const headerThemeLabel = $<HTMLSpanElement>('header-theme-label');
 const toggleConfigBtn = $<HTMLButtonElement>('toggle-config-btn');
 const configDrawer = $<HTMLElement>('config-drawer');
 const fileInput = $<HTMLInputElement>('pdf-file-input');
@@ -97,9 +101,20 @@ if (startPdfOnly) {
   configDrawer.classList.add('is-hidden');
 }
 
+function syncOuterThemeUi(): void {
+  const val = themeSelect.value;
+  const isDark =
+    val === 'dark' ||
+    (val === 'auto' &&
+      window.matchMedia?.('(prefers-color-scheme: dark)').matches);
+  document.body.dataset.theme = isDark ? 'dark' : 'light';
+  headerThemeLabel.textContent = isDark ? 'Light' : 'Dark';
+}
+
 function syncViewerConfig(): void {
   outSpine.textContent = spineShadow.value;
   outDuration.textContent = duration.value;
+  syncOuterThemeUi();
 
   const pageDarkVal = pageDarkSelect.value;
   const pageDarkEnabled: boolean | 'auto' =
@@ -156,12 +171,26 @@ function syncViewerConfig(): void {
   cfgJsonPre.textContent = JSON.stringify(nextConfig, null, 2);
 }
 
+viewer.on('ready', ({ totalPages, title }) => {
+  docMetaEl.textContent = `${title || 'Document'} · ${totalPages} Pages`;
+});
+
 viewer.on('editModeChange', ({ editable }) => {
   editModeCheck.checked = editable;
 });
 
+headerSearchBtn.addEventListener('click', () => {
+  viewer.toggleSearch();
+});
+
+headerThemeBtn.addEventListener('click', () => {
+  themeSelect.value = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
+  syncViewerConfig();
+});
+
 toggleConfigBtn.addEventListener('click', () => {
-  configDrawer.classList.toggle('is-hidden');
+  const hidden = configDrawer.classList.toggle('is-hidden');
+  toggleConfigBtn.setAttribute('aria-expanded', String(!hidden));
 });
 
 fileInput.addEventListener('change', () => {
@@ -213,6 +242,7 @@ window.addEventListener('drop', (e) => {
 // When inside the macOS app, let the Config drawer start collapsed for a clean native reader look
 if (window.webkit?.messageHandlers?.macApp) {
   configDrawer.classList.add('is-hidden');
+  toggleConfigBtn.setAttribute('aria-expanded', 'false');
 }
     }
   });
@@ -290,4 +320,5 @@ window.addEventListener('drop', (e) => {
 // When inside the macOS app, let the Config drawer start collapsed for a clean native reader look
 if (window.webkit?.messageHandlers?.macApp) {
   configDrawer.classList.add('is-hidden');
+  toggleConfigBtn.setAttribute('aria-expanded', 'false');
 }

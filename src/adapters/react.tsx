@@ -9,6 +9,7 @@ import type {
   AnnotationTool,
   PdfAnnotation,
   PdfSource,
+  SearchMatch,
   ViewMode,
   ViewerConfig,
 } from '../types';
@@ -41,6 +42,11 @@ export interface PdfFlipbookHandle {
   undoAnnotation: () => boolean;
   redoAnnotation: () => boolean;
   exportAnnotations: () => string;
+  search: (query: string) => Promise<SearchMatch[]>;
+  nextSearchResult: () => void;
+  prevSearchResult: () => void;
+  clearSearch: () => void;
+  toggleSearch: (force?: boolean) => void;
   toggleThumbnails: (force?: boolean) => void;
   toggleFullscreen: () => Promise<void>;
   download: (filename?: string) => Promise<void>;
@@ -106,6 +112,12 @@ export const PdfFlipbook = forwardRef<PdfFlipbookHandle, PdfFlipbookProps>(
       undoAnnotation: () => viewerRef.current?.undoAnnotation() ?? false,
       redoAnnotation: () => viewerRef.current?.redoAnnotation() ?? false,
       exportAnnotations: () => viewerRef.current?.exportAnnotations() ?? '[]',
+      search: (query: string) =>
+        viewerRef.current?.search(query) ?? Promise.resolve([]),
+      nextSearchResult: () => viewerRef.current?.nextSearchResult(),
+      prevSearchResult: () => viewerRef.current?.prevSearchResult(),
+      clearSearch: () => viewerRef.current?.clearSearch(),
+      toggleSearch: (force?: boolean) => viewerRef.current?.toggleSearch(force),
       toggleThumbnails: (force?: boolean) =>
         viewerRef.current?.toggleThumbnails(force),
       toggleFullscreen: () =>

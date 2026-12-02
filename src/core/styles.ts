@@ -454,6 +454,55 @@ export const VIEWER_CSS = `
   gap: 6px;
 }
 
+/* Search Bar */
+.upv-search-bar {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  z-index: 17;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 8px;
+  border-radius: 10px;
+  background: var(--upv-toolbar-bg);
+  border: 1px solid var(--upv-border);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+  backdrop-filter: blur(10px);
+}
+
+.upv-search-bar[hidden] {
+  display: none;
+}
+
+.upv-root[data-edit-open="true"] .upv-search-bar {
+  top: 66px;
+}
+
+.upv-search-input {
+  width: 176px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--upv-border);
+  border-radius: 6px;
+  background: var(--upv-panel-bg);
+  color: var(--upv-toolbar-text);
+  font-size: 12.5px;
+}
+
+.upv-search-input:focus {
+  outline: 2px solid var(--upv-accent);
+  outline-offset: -1px;
+}
+
+.upv-search-count {
+  min-width: 52px;
+  text-align: center;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--upv-muted);
+}
+
 @keyframes upv-spin {
   to {
     transform: rotate(360deg);

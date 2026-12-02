@@ -93,6 +93,7 @@ export const PdfFlipbook = defineComponent({
     'error',
     'annotationsChange',
     'editModeChange',
+    'search',
   ],
   setup(props, { emit, expose }) {
     const containerRef = ref<HTMLElement | null>(null);
@@ -132,6 +133,7 @@ export const PdfFlipbook = defineComponent({
       onError: (e) => emit('error', e),
       onAnnotationsChange: (e) => emit('annotationsChange', e),
       onEditModeChange: (e) => emit('editModeChange', e),
+      onSearch: (e) => emit('search', e),
     });
 
     onMounted(() => {
@@ -198,6 +200,11 @@ export const PdfFlipbook = defineComponent({
       undoAnnotation: () => viewer?.undoAnnotation() ?? false,
       redoAnnotation: () => viewer?.redoAnnotation() ?? false,
       exportAnnotations: () => viewer?.exportAnnotations() ?? '[]',
+      search: (q: string) => viewer?.search(q) ?? Promise.resolve([]),
+      nextSearchResult: () => viewer?.nextSearchResult(),
+      prevSearchResult: () => viewer?.prevSearchResult(),
+      clearSearch: () => viewer?.clearSearch(),
+      toggleSearch: (f?: boolean) => viewer?.toggleSearch(f),
       toggleThumbnails: (f?: boolean) => viewer?.toggleThumbnails(f),
       toggleFullscreen: () => viewer?.toggleFullscreen(),
       download: (name?: string) => viewer?.download(name),

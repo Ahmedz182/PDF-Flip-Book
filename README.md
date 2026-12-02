@@ -212,20 +212,22 @@ npm install github:Ahmedz182/PDF-Flip-Book
 
 ## macOS Desktop App (`PDF Flip Book.app` / `.dmg`)
 
-You can also install and run **PDF Flip Book** as a standalone native macOS PDF viewer app (Universal `arm64` + `x86_64`, built with Swift + `WKWebView`):
+Download and install **PDF Flip Book** as a standalone native macOS PDF viewer app (Universal `arm64` + `x86_64`, built with Swift + `WKWebView`):
+
+- **Direct Public Download (macOS 13+):**
+  👉 **[Download PDF-Flip-Book-macOS.dmg](https://github.com/Ahmedz182/PDF-Flip-Book/releases/latest/download/PDF-Flip-Book-macOS.dmg)** *(from [GitHub Releases](https://github.com/Ahmedz182/PDF-Flip-Book/releases))*
+  1. Open `PDF-Flip-Book-macOS.dmg` and drag **PDF Flip Book.app** into **Applications**.
+  2. First launch: right-click **PDF Flip Book.app → Open** (or allow in **System Settings → Privacy & Security** since the open-source build is ad-hoc signed).
 
 - **Features:**
-  - Native macOS Menu Bar (`File → Open PDF… ⌘O`, `View → Toggle Dark Mode ⌘D`, `Toggle Edit & Annotate ⌘E`, `Go → Front/End Cover`)
+  - Native macOS Menu Bar (`File → Open PDF… ⌘O`, `Find in PDF… ⌘F`, `View → Toggle Dark Mode ⌘D`, `Toggle Edit & Annotate ⌘E`, `Go → Front/End Cover`)
   - Finder **Open With → PDF Flip Book** `.pdf` file association & drag-and-drop support
   - Offline embedded PDF.js engine + custom app icon (`AppIcon.icns`)
 - **Build Locally on macOS:**
   ```bash
   npm run mac:build
   ```
-  This creates:
-  - `dist-mac/PDF Flip Book.app`
-  - `dist-mac/PDF-Flip-Book-macOS.dmg` (open the `.dmg` and drag **PDF Flip Book** into **Applications**)
-- **Automated Releases:** Tagged releases (`v*.*.*`) also build and attach `PDF-Flip-Book-macOS.dmg` automatically via [mac-release.yml](.github/workflows/mac-release.yml).
+  This creates `dist-mac/PDF Flip Book.app` and `dist-mac/PDF-Flip-Book-macOS.dmg`.
 
 ---
 
@@ -376,6 +378,7 @@ import { PdfFlipbook } from 'universal-pdf-flipbook/vue';
 | `book.closeAtEnds` | `boolean` | `true` | Render start/end spreads as a centered closed book |
 | `pageDarkMode` | `boolean \| 'auto' \| Partial<PageDarkModeConfig>` | `'auto'` | Darkens rendered PDF pages (`'smart'`, `'invert'`, or `'sepia-dark'`) |
 | `annotations` | `Partial<AnnotationsConfig>` | `{ enabled: true, editable: false }` | Text-snapped highlights, underline, inline text, sticky notes, pen, shapes, eraser, undo/redo, JSON export |
+| `controls.showSearch` | `boolean` | `true` | Built-in PDF text search (`⌘F` / `Ctrl+F`, `viewer.search(query)`, match highlights & jump) |
 | `copyright` | `boolean \| string \| Partial<CopyrightConfig>` | `{ enabled: true, showAtEnd: true, showOnPages: false }` | Clickable copyright line at book end (and optionally on all pages) |
 | `pdfOnly` | `boolean` | `false` | Chromeless mode showing only the PDF without toolbars, arrows, or padding |
 | `transparent` | `boolean` | `false` | Transparent background for seamless host integration |

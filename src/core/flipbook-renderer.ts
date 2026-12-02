@@ -13,10 +13,20 @@ import {
 } from './curl-math';
 import type { PageSlot, SpreadKind } from './spread';
 import type {
+  NormalizedRect,
   PdfAnnotation,
   ResolvedViewMode,
   ResolvedViewerConfig,
 } from '../types';
+
+export interface PageSearchHighlight {
+  rects: NormalizedRect[];
+  isActive: boolean;
+}
+
+export type PageSearchLookup = (
+  pageNumber: PageSlot,
+) => PageSearchHighlight[];
 
 export interface SpreadPagesSnapshot {
   leftPage: PageSlot;
@@ -293,6 +303,7 @@ export class FlipbookRenderer {
     hintState: FlipRenderState | null;
     lookupCanvas: PageCanvasLookup;
     lookupAnnotations?: PageAnnotationsLookup;
+    lookupSearchHighlights?: PageSearchLookup;
     lookupCoverHits?: CoverHitRegionsLookup;
     selectedAnnotationId?: string | null;
   }): void {
@@ -307,6 +318,7 @@ export class FlipbookRenderer {
       hintState,
       lookupCanvas,
       lookupAnnotations,
+      lookupSearchHighlights,
       lookupCoverHits,
       selectedAnnotationId = null,
     } = params;
@@ -369,6 +381,7 @@ export class FlipbookRenderer {
             lookupAnnotations,
             selectedAnnotationId,
             lookupCoverHits,
+            lookupSearchHighlights,
           );
           if (typeof closedPage === 'number') {
             this.drawClosedSpineEdge(ctx, layout, config);
@@ -397,6 +410,7 @@ export class FlipbookRenderer {
           lookupAnnotations,
           selectedAnnotationId,
           lookupCoverHits,
+          lookupSearchHighlights,
         );
       }
 
@@ -415,6 +429,7 @@ export class FlipbookRenderer {
           lookupAnnotations,
           selectedAnnotationId,
           lookupCoverHits,
+          lookupSearchHighlights,
         );
       }
 
@@ -437,6 +452,7 @@ export class FlipbookRenderer {
         lookupAnnotations,
         selectedAnnotationId,
         lookupCoverHits,
+        lookupSearchHighlights,
       );
     }
 
@@ -739,6 +755,7 @@ export class FlipbookRenderer {
     lookupAnnotations?: PageAnnotationsLookup,
     selectedAnnotationId: string | null = null,
     lookupCoverHits?: CoverHitRegionsLookup,
+    lookupSearchHighlights?: PageSearchLookup,
   ): void {
     ctx.save();
     const isCoverSlot =
@@ -791,6 +808,27 @@ export class FlipbookRenderer {
             selectedId: selectedAnnotationId,
             isPageDark: applyDark,
           });
+        }
+      }
+
+      if (typeof pageNumber === 'number' && lookupSearchHighlights) {
+        const hits = lookupSearchHighlights(pageNumber);
+        for (const hit of hits) {
+          ctx.save();
+          ctx.fillStyle = hit.isActive
+            ? 'rgba(249, 115, 22, 0.46)'
+            : 'rgba(250, 204, 21, 0.36)';
+          ctx.strokeStyle = hit.isActive ? '#ea580c' : 'rgba(202, 138, 4, 0.45)';
+          ctx.lineWidth = hit.isActive ? 1.5 : 0.75;
+          for (const r of hit.rects) {
+            const rx = x + r.x * w - 1;
+            const ry = y + r.y * h - 1;
+            const rw = Math.max(4, r.w * w + 2);
+            const rh = Math.max(6, r.h * h + 2);
+            ctx.fillRect(rx, ry, rw, rh);
+            ctx.strokeRect(rx, ry, rw, rh);
+          }
+          ctx.restore();
         }
       }
 

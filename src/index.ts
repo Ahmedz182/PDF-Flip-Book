@@ -53,6 +53,7 @@ export type {
   RenderingConfig,
   ResolvedViewMode,
   ResolvedViewerConfig,
+  SearchMatch,
   ThemeMode,
   ToolbarPosition,
   ViewMode,
