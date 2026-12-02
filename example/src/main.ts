@@ -45,6 +45,12 @@ const viewer = createPdfFlipbook('#viewer-container', {
   controls: {
     toolbar: 'bottom',
   },
+  zoom: {
+    min: 0.5,
+    max: 5,
+    step: 0.25,
+    wheelZoom: true,
+  },
   theme: params.get('dark') === 'true' ? 'dark' : 'light',
 });
 
@@ -82,6 +88,8 @@ const cornerHint = $<HTMLInputElement>('cfg-corner-hint');
 const backside = $<HTMLSelectElement>('cfg-backside');
 const duration = $<HTMLInputElement>('cfg-duration');
 const outDuration = $<HTMLOutputElement>('out-duration');
+const zoomRange = $<HTMLInputElement>('cfg-zoom');
+const outZoom = $<HTMLOutputElement>('out-zoom');
 
 const modeSelect = $<HTMLSelectElement>('cfg-mode');
 const themeSelect = $<HTMLSelectElement>('cfg-theme');
@@ -189,6 +197,31 @@ viewer.on('editModeChange', ({ editable }) => {
   editModeCheck.checked = editable;
 });
 
+function syncZoomUi(zoom: number): void {
+  const pct = Math.round(zoom * 100);
+  outZoom.textContent = `${pct}%`;
+  zoomRange.value = String(zoom);
+  document.querySelectorAll<HTMLButtonElement>('.cfg-zoom-preset').forEach((btn) => {
+    const val = Number(btn.dataset.zoom);
+    btn.classList.toggle('is-active', Math.abs(val - zoom) < 0.03);
+  });
+}
+
+viewer.on('zoomChange', ({ zoom }) => {
+  syncZoomUi(zoom);
+});
+
+zoomRange.addEventListener('input', () => {
+  viewer.setZoom(Number(zoomRange.value));
+});
+
+document.querySelectorAll<HTMLButtonElement>('.cfg-zoom-preset').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const z = Number(btn.dataset.zoom);
+    if (!Number.isNaN(z)) viewer.setZoom(z);
+  });
+});
+
 headerSearchBtn.addEventListener('click', () => {
   viewer.toggleSearch();
 });
@@ -235,6 +268,8 @@ cfgResetBtn.addEventListener('click', () => {
   copyrightPages.checked = false;
   copyrightText.value = '© 2026 Ahmed Fayyaz · iamahmedfayyaz@gmail.com';
   copyrightPos.value = 'bottom-right';
+  viewer.setZoom(1);
+  syncZoomUi(1);
   syncViewerConfig();
 });
 
@@ -275,44 +310,6 @@ document.querySelectorAll<HTMLButtonElement>('.swatches button').forEach((btn) =
     if (color) {
       coverColor.value = color;
       syncViewerConfig();
-
-// Native macOS WKWebView integration bridge
-declare global {
-  interface Window {
-    __macFlipbook?: typeof viewer;
-    __openMacPdf?: (url: string) => void;
-    webkit?: {
-      messageHandlers?: {
-        macApp?: {
-          postMessage: (msg: Record<string, unknown>) => void;
-        };
-      };
-    };
-  }
-}
-
-window.__macFlipbook = viewer;
-window.__openMacPdf = (url: string) => {
-  void viewer.load(url);
-};
-
-// Support dragging & dropping a PDF directly onto the window
-window.addEventListener('dragover', (e) => {
-  e.preventDefault();
-});
-window.addEventListener('drop', (e) => {
-  e.preventDefault();
-  const file = e.dataTransfer?.files?.[0];
-  if (file && (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf'))) {
-    void viewer.load(file);
-  }
-});
-
-// When inside the macOS app, let the Config drawer start collapsed for a clean native reader look
-if (window.webkit?.messageHandlers?.macApp) {
-  configDrawer.classList.add('is-hidden');
-  toggleConfigBtn.setAttribute('aria-expanded', 'false');
-}
     }
   });
 });

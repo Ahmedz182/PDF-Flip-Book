@@ -275,17 +275,43 @@ export class PdfDocumentEngine {
     return null;
   }
 
+  public computePixelDimensions(
+    targetWidth: number,
+    targetHeight: number,
+    dpr: number,
+  ): { pixelW: number; pixelH: number; pixelScale: number } {
+    const w = Math.max(1, Math.round(targetWidth));
+    const h = Math.max(1, Math.round(targetHeight));
+    let pixelScale = Math.min(this.renderingConfig.maxDpr, Math.max(1, dpr));
+    let pixelW = Math.max(1, Math.round(w * pixelScale));
+    let pixelH = Math.max(1, Math.round(h * pixelScale));
+
+    // Keep individual offscreen page canvases within WebKit/Chromium GPU texture & memory limits
+    const maxPageDim = 4096;
+    const maxPagePixels = 12_000_000;
+    const dimRatio = Math.min(1, maxPageDim / Math.max(pixelW, pixelH));
+    const areaRatio = Math.min(1, Math.sqrt(maxPagePixels / Math.max(1, pixelW * pixelH)));
+    const capRatio = Math.min(dimRatio, areaRatio);
+    if (capRatio < 1) {
+      pixelScale = Math.max(0.5, pixelScale * capRatio);
+      pixelW = Math.max(1, Math.round(w * pixelScale));
+      pixelH = Math.max(1, Math.round(h * pixelScale));
+    }
+
+    return { pixelW, pixelH, pixelScale };
+  }
+
   public async renderPage(
     pageNumber: number,
     targetWidth: number,
     targetHeight: number,
     dpr: number,
   ): Promise<HTMLCanvasElement> {
-    const w = Math.max(1, Math.round(targetWidth));
-    const h = Math.max(1, Math.round(targetHeight));
-    const pixelScale = Math.min(this.renderingConfig.maxDpr, Math.max(1, dpr));
-    const pixelW = Math.max(1, Math.round(w * pixelScale));
-    const pixelH = Math.max(1, Math.round(h * pixelScale));
+    const { pixelW, pixelH, pixelScale } = this.computePixelDimensions(
+      targetWidth,
+      targetHeight,
+      dpr,
+    );
 
     const key = this.makeKey(pageNumber, pixelW, pixelH);
     const cached = this.cache.get(key);

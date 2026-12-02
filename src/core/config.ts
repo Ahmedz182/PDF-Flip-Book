@@ -47,8 +47,8 @@ export const DEFAULT_CONFIG: ResolvedViewerConfig = {
   zoom: {
     enabled: true,
     initial: 1,
-    min: 0.75,
-    max: 3,
+    min: 0.5,
+    max: 5,
     step: 0.25,
     wheelZoom: true,
   },

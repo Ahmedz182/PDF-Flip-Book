@@ -62,10 +62,8 @@ export const VIEWER_CSS = `
   position: relative;
   flex: 1 1 auto;
   display: flex;
-  align-items: center;
-  justify-content: center;
   overflow: auto;
-  padding: 20px;
+  padding: 10px;
   min-width: 0;
   min-height: 0;
 }
@@ -76,6 +74,7 @@ export const VIEWER_CSS = `
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  margin: auto;
 }
 
 .upv-canvas {
@@ -244,6 +243,24 @@ export const VIEWER_CSS = `
   font-variant-numeric: tabular-nums;
   font-size: 12px;
   color: var(--upv-muted);
+}
+
+.upv-zoom-select {
+  height: 28px;
+  padding: 0 6px;
+  border: 1px solid var(--upv-border);
+  border-radius: 6px;
+  background: var(--upv-panel-bg);
+  color: var(--upv-toolbar-text);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.upv-zoom-select:focus {
+  outline: 2px solid var(--upv-accent);
+  outline-offset: -1px;
 }
 
 /* Thumbnails Drawer */

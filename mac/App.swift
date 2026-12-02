@@ -114,12 +114,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         config.preferences.setValue(true, forKey: "allowFileAccessFromFileURLs")
 
         window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 1280, height: 840),
+            contentRect: NSRect(x: 0, y: 0, width: 1380, height: 900),
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
             backing: .buffered,
             defer: false
         )
-        window.minSize = NSSize(width: 760, height: 520)
+        window.minSize = NSSize(width: 860, height: 600)
         window.center()
         window.title = "PDF Flip Book"
         window.tabbingMode = .disallowed
@@ -295,6 +295,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         webView.evaluateJavaScript("window.__macFlipbook?.zoomOut();", completionHandler: nil)
     }
 
+    @objc private func resetZoom(_ sender: Any?) {
+        webView.evaluateJavaScript("window.__macFlipbook?.setZoom(1);", completionHandler: nil)
+    }
+
+    @objc private func zoom150(_ sender: Any?) {
+        webView.evaluateJavaScript("window.__macFlipbook?.setZoom(1.5);", completionHandler: nil)
+    }
+
+    @objc private func zoom250(_ sender: Any?) {
+        webView.evaluateJavaScript("window.__macFlipbook?.setZoom(2.5);", completionHandler: nil)
+    }
+
     @objc private func openWebsite(_ sender: Any?) {
         if let url = URL(string: "https://ahmedfayyaz.vercel.app") {
             NSWorkspace.shared.open(url)
@@ -343,6 +355,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         viewMenu.addItem(.separator())
         viewMenu.addItem(withTitle: "Zoom In", action: #selector(zoomIn(_:)), keyEquivalent: "=")
         viewMenu.addItem(withTitle: "Zoom Out", action: #selector(zoomOut(_:)), keyEquivalent: "-")
+        viewMenu.addItem(withTitle: "Actual Size (100%)", action: #selector(resetZoom(_:)), keyEquivalent: "0")
+        viewMenu.addItem(withTitle: "Comfortable Zoom (150%)", action: #selector(zoom150(_:)), keyEquivalent: "1")
+        viewMenu.addItem(withTitle: "High Zoom (250%)", action: #selector(zoom250(_:)), keyEquivalent: "2")
 
         // Go Menu
         let goItem = NSMenuItem()

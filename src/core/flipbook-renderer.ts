@@ -136,9 +136,9 @@ export function computeBookLayout(
     bookEnabled && config.book.pageStackEdges ? config.book.pageStackDepth : 0;
 
   // Extra margin inside canvas for soft drop shadows and corner curl overhang
-  const shadowMarginX = bookEnabled && config.book.dropShadow ? 26 : 10;
-  const shadowMarginTop = bookEnabled && config.book.dropShadow ? 16 : 8;
-  const shadowMarginBottom = bookEnabled && config.book.dropShadow ? 34 : 12;
+  const shadowMarginX = bookEnabled && config.book.dropShadow ? 18 : 8;
+  const shadowMarginTop = bookEnabled && config.book.dropShadow ? 10 : 6;
+  const shadowMarginBottom = bookEnabled && config.book.dropShadow ? 22 : 10;
 
   const fullStackLeft = mode === 'book' ? stackDepth : 0;
   const fullStackRight = stackDepth;

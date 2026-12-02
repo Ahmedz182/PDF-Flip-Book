@@ -99,6 +99,15 @@ interface ActiveEditGesture {
   movingAnnotationId?: string;
 }
 
+interface ActivePan {
+  pointerId: number;
+  startClientX: number;
+  startClientY: number;
+  startScrollLeft: number;
+  startScrollTop: number;
+  moved: boolean;
+}
+
 function easeInOutCubic(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
@@ -148,7 +157,7 @@ export class PdfFlipbookViewer {
 
   private pageInputEl: HTMLInputElement | null = null;
   private totalLabelEl: HTMLSpanElement | null = null;
-  private zoomLabelEl: HTMLSpanElement | null = null;
+  private zoomSelectEl: HTMLSelectElement | null = null;
   private modeBtnEl: HTMLButtonElement | null = null;
   private thumbsBtnEl: HTMLButtonElement | null = null;
   private editBtnEl: HTMLButtonElement | null = null;
@@ -184,6 +193,7 @@ export class PdfFlipbookViewer {
   private activeInlineEditor: HTMLTextAreaElement | null = null;
 
   private activeDrag: ActiveDrag | null = null;
+  private activePan: ActivePan | null = null;
   private activeAnim: ActiveAnimation | null = null;
   private hoverHint: FlipRenderState | null = null;
   private pendingCopyrightUrl: string | null = null;
@@ -527,19 +537,38 @@ export class PdfFlipbookViewer {
       const zoomOutBtn = this.makeBtn(ICONS.zoomOut, labels.zoomOut, () =>
         this.zoomOut(),
       );
-      const zoomLabel = document.createElement('button');
-      zoomLabel.type = 'button';
-      zoomLabel.className = 'upv-btn upv-zoom-label';
-      zoomLabel.title = labels.resetZoom;
-      zoomLabel.textContent = `${Math.round(this.zoom * 100)}%`;
-      zoomLabel.addEventListener('click', () => this.setZoom(1));
+      const zoomSelect = document.createElement('select');
+      zoomSelect.className = 'upv-zoom-select';
+      zoomSelect.title = labels.resetZoom;
+      zoomSelect.setAttribute('aria-label', labels.resetZoom);
+      const presets = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5].filter(
+        (z) => z >= this.config.zoom.min - 0.001 && z <= this.config.zoom.max + 0.001,
+      );
+      if (!presets.some((z) => Math.abs(z - 1) < 0.01)) {
+        presets.push(1);
+        presets.sort((a, b) => a - b);
+      }
+      for (const z of presets) {
+        const opt = document.createElement('option');
+        opt.value = String(z);
+        opt.textContent = z === 1 ? '100% (Fit)' : `${Math.round(z * 100)}%`;
+        zoomSelect.appendChild(opt);
+      }
+      zoomSelect.addEventListener('change', () => {
+        const val = parseFloat(zoomSelect.value);
+        if (!Number.isNaN(val)) {
+          this.setZoom(val);
+        }
+      });
+      zoomSelect.addEventListener('dblclick', () => this.setZoom(1));
+
       const zoomInBtn = this.makeBtn(ICONS.zoomIn, labels.zoomIn, () =>
         this.zoomIn(),
       );
-      this.zoomLabelEl = zoomLabel;
-      rightGroup.append(zoomOutBtn, zoomLabel, zoomInBtn);
+      this.zoomSelectEl = zoomSelect;
+      rightGroup.append(zoomOutBtn, zoomSelect, zoomInBtn);
     } else {
-      this.zoomLabelEl = null;
+      this.zoomSelectEl = null;
     }
 
     if (controls.showDownload || controls.showPrint || controls.showFullscreen) {
@@ -1163,6 +1192,30 @@ export class PdfFlipbookViewer {
     }
 
     const hit = this.detectInteractionTarget(pt);
+
+    if (
+      this.zoom > 1.05 &&
+      this.isStageOverflowing() &&
+      (!hit || (!hit.inCornerZone && !hit.inEdgeZone))
+    ) {
+      this.hoverHint = null;
+      this.activePan = {
+        pointerId: e.pointerId,
+        startClientX: e.clientX,
+        startClientY: e.clientY,
+        startScrollLeft: this.stageWrapEl.scrollLeft,
+        startScrollTop: this.stageWrapEl.scrollTop,
+        moved: false,
+      };
+      this.canvasEl.style.cursor = 'grabbing';
+      try {
+        this.canvasEl.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore capture errors in synthetic environments
+      }
+      return;
+    }
+
     if (!hit) return;
 
     const allowDrag =
@@ -1544,6 +1597,18 @@ export class PdfFlipbookViewer {
       return;
     }
 
+    if (this.activePan && e.pointerId === this.activePan.pointerId) {
+      const dx = e.clientX - this.activePan.startClientX;
+      const dy = e.clientY - this.activePan.startClientY;
+      if (Math.hypot(dx, dy) > 3) {
+        this.activePan.moved = true;
+      }
+      this.stageWrapEl.scrollLeft = Math.max(0, this.activePan.startScrollLeft - dx);
+      this.stageWrapEl.scrollTop = Math.max(0, this.activePan.startScrollTop - dy);
+      this.canvasEl.style.cursor = 'grabbing';
+      return;
+    }
+
     if (this.activeDrag && e.pointerId === this.activeDrag.pointerId) {
       const now = performance.now();
       const dt = Math.max(1, now - this.activeDrag.lastTime);
@@ -1594,10 +1659,14 @@ export class PdfFlipbookViewer {
       return;
     }
 
-    this.canvasEl.style.cursor =
-      hit.inCornerZone || hit.inEdgeZone || this.config.curl.clickToFlip
-        ? 'pointer'
-        : 'default';
+    if (this.zoom > 1.05 && this.isStageOverflowing() && !hit.inCornerZone && !hit.inEdgeZone) {
+      this.canvasEl.style.cursor = 'grab';
+    } else {
+      this.canvasEl.style.cursor =
+        hit.inCornerZone || hit.inEdgeZone || this.config.curl.clickToFlip
+          ? 'pointer'
+          : 'default';
+    }
 
     if (
       this.config.curl.enabled &&
@@ -1714,6 +1783,18 @@ export class PdfFlipbookViewer {
       return;
     }
 
+    if (this.activePan && e.pointerId === this.activePan.pointerId) {
+      this.activePan = null;
+      this.canvasEl.style.cursor =
+        this.zoom > 1.05 && this.isStageOverflowing() ? 'grab' : 'default';
+      try {
+        this.canvasEl.releasePointerCapture(e.pointerId);
+      } catch {
+        // Ignore
+      }
+      return;
+    }
+
     if (!this.activeDrag || e.pointerId !== this.activeDrag.pointerId) return;
     const drag = this.activeDrag;
     this.activeDrag = null;
@@ -1779,6 +1860,18 @@ export class PdfFlipbookViewer {
       this.scheduleRender();
       return;
     }
+    if (this.activePan && e.pointerId === this.activePan.pointerId) {
+      this.activePan = null;
+      this.canvasEl.style.cursor =
+        this.zoom > 1.05 && this.isStageOverflowing() ? 'grab' : 'default';
+      try {
+        this.canvasEl.releasePointerCapture(e.pointerId);
+      } catch {
+        // Ignore
+      }
+      return;
+    }
+
     if (!this.activeDrag || e.pointerId !== this.activeDrag.pointerId) return;
     this.activeDrag = null;
     this.canvasEl.style.cursor = 'default';
@@ -1792,11 +1885,22 @@ export class PdfFlipbookViewer {
     }
   };
 
+  private isStageOverflowing(): boolean {
+    if (!this.stageWrapEl) return false;
+    return (
+      this.stageWrapEl.scrollWidth > this.stageWrapEl.clientWidth + 2 ||
+      this.stageWrapEl.scrollHeight > this.stageWrapEl.clientHeight + 2
+    );
+  }
+
   private handleWheel = (e: WheelEvent): void => {
     if (!this.config.zoom.enabled || !this.config.zoom.wheelZoom) return;
     if (!e.ctrlKey && !e.metaKey) return;
     e.preventDefault();
-    if (e.deltaY < 0) {
+    if (Math.abs(e.deltaY) < 35) {
+      const next = this.zoom * Math.exp(-e.deltaY * 0.01);
+      this.setZoom(next);
+    } else if (e.deltaY < 0) {
       this.zoomIn();
     } else if (e.deltaY > 0) {
       this.zoomOut();
@@ -2141,8 +2245,28 @@ export class PdfFlipbookViewer {
     if (this.totalLabelEl) {
       this.totalLabelEl.textContent = `${this.config.labels.ofLabel} ${this.totalPages}`;
     }
-    if (this.zoomLabelEl) {
-      this.zoomLabelEl.textContent = `${Math.round(this.zoom * 100)}%`;
+    if (this.zoomSelectEl) {
+      const customOpt = this.zoomSelectEl.querySelector<HTMLOptionElement>('option[data-custom="true"]');
+      let matched = false;
+      for (const opt of Array.from(this.zoomSelectEl.options)) {
+        if (opt.dataset.custom === 'true') continue;
+        const optVal = parseFloat(opt.value);
+        if (!Number.isNaN(optVal) && Math.abs(optVal - this.zoom) < 0.015) {
+          this.zoomSelectEl.value = opt.value;
+          matched = true;
+          break;
+        }
+      }
+      if (!matched) {
+        const opt = customOpt ?? document.createElement('option');
+        opt.dataset.custom = 'true';
+        opt.value = String(this.zoom);
+        opt.textContent = `${Math.round(this.zoom * 100)}%`;
+        if (!customOpt) this.zoomSelectEl.appendChild(opt);
+        this.zoomSelectEl.value = opt.value;
+      } else if (customOpt) {
+        customOpt.remove();
+      }
     }
     if (this.modeBtnEl) {
       this.modeBtnEl.innerHTML =
@@ -2270,7 +2394,7 @@ export class PdfFlipbookViewer {
   }
 
   private renderFrame(flipState: FlipRenderState | null): void {
-    const pad = this.config.pdfOnly ? 0 : (this.config.stagePadding ?? 20) * 2;
+    const pad = this.config.pdfOnly ? 0 : (this.config.stagePadding ?? 10) * 2;
     const availW = Math.max(240, (this.stageWrapEl.clientWidth || 800) - pad);
     const availH = Math.max(220, (this.stageWrapEl.clientHeight || 560) - pad);
 
@@ -2333,10 +2457,18 @@ export class PdfFlipbookViewer {
       ? { leftPage: spreadObj.visual[0], rightPage: spreadObj.visual[1] }
       : { leftPage: null, rightPage: null };
 
-    const dpr = Math.min(
+    const rawDpr = Math.min(
       this.config.rendering.maxDpr,
       typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1,
     );
+    const maxCanvasDim = 8192;
+    const maxCanvasPixels = 16_000_000;
+    const dimDpr =
+      maxCanvasDim / Math.max(1, layout.canvasCssWidth, layout.canvasCssHeight);
+    const areaDpr = Math.sqrt(
+      maxCanvasPixels / Math.max(1, layout.canvasCssWidth * layout.canvasCssHeight),
+    );
+    const dpr = Math.max(0.75, Math.min(rawDpr, dimDpr, areaDpr));
 
     const isPageDark = this.isPageDarkMode();
 
@@ -2366,8 +2498,7 @@ export class PdfFlipbookViewer {
             onImageLoaded: () => this.scheduleRender(),
           });
         }
-        const pixelW = Math.max(1, Math.round(w * dpr));
-        const pixelH = Math.max(1, Math.round(h * dpr));
+        const { pixelW, pixelH } = this.engine.computePixelDimensions(w, h, rawDpr);
         return this.engine.getCachedPage(pageSlot, pixelW, pixelH);
       },
       lookupAnnotations: (pageSlot) => {
@@ -2650,9 +2781,22 @@ export class PdfFlipbookViewer {
       Math.min(this.config.zoom.max, Number(zoomValue.toFixed(2))),
     );
     if (next === this.zoom) return;
+
+    const wrap = this.stageWrapEl;
+    const prevW = Math.max(1, wrap.scrollWidth);
+    const prevH = Math.max(1, wrap.scrollHeight);
+    const centerRatioX = (wrap.scrollLeft + wrap.clientWidth / 2) / prevW;
+    const centerRatioY = (wrap.scrollTop + wrap.clientHeight / 2) / prevH;
+
     this.zoom = next;
     this.syncToolbarState();
     this.renderFrame(null);
+
+    if (next > 1) {
+      wrap.scrollLeft = Math.max(0, centerRatioX * wrap.scrollWidth - wrap.clientWidth / 2);
+      wrap.scrollTop = Math.max(0, centerRatioY * wrap.scrollHeight - wrap.clientHeight / 2);
+    }
+
     void this.ensureVisiblePagesRendered();
     const payload = { zoom: this.zoom };
     this.emit('zoomChange', payload);

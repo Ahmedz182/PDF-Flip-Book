@@ -179,6 +179,27 @@
             <!-- TAB 2: READING & CURL PHYSICS -->
             <div class="inspector-panel" data-panel="reading">
               <div class="cfg-card">
+                <div class="cfg-card-title">Zoom &amp; Readability</div>
+
+                <div class="cfg-field">
+                  <div class="cfg-field-head">
+                    <span>Zoom Level (up to 500%)</span>
+                    <output id="out-zoom" class="cfg-pill-val">100%</output>
+                  </div>
+                  <input id="cfg-zoom" type="range" min="0.5" max="5" step="0.05" value="1" />
+                </div>
+
+                <div class="cfg-zoom-presets" role="group" aria-label="Zoom presets">
+                  <button type="button" class="cfg-zoom-preset is-active" data-zoom="1">100%</button>
+                  <button type="button" class="cfg-zoom-preset" data-zoom="1.5">150%</button>
+                  <button type="button" class="cfg-zoom-preset" data-zoom="2">200%</button>
+                  <button type="button" class="cfg-zoom-preset" data-zoom="3">300%</button>
+                  <button type="button" class="cfg-zoom-preset" data-zoom="4">400%</button>
+                  <button type="button" class="cfg-zoom-preset" data-zoom="5">500%</button>
+                </div>
+              </div>
+
+              <div class="cfg-card">
                 <div class="cfg-card-title">Layout &amp; Spread</div>
 
                 <label class="cfg-field">
