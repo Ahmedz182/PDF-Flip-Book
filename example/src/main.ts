@@ -9,7 +9,7 @@ const params = new URLSearchParams(window.location.search);
 const startPdfOnly = params.get('pdfOnly') === 'true';
 
 const viewer = createPdfFlipbook('#viewer-container', {
-  source: '/sample.pdf',
+  source: './sample.pdf',
   workerSrc,
   mode: 'auto',
   showCover: true,
@@ -177,6 +177,43 @@ document.querySelectorAll<HTMLButtonElement>('.swatches button').forEach((btn) =
     if (color) {
       coverColor.value = color;
       syncViewerConfig();
+
+// Native macOS WKWebView integration bridge
+declare global {
+  interface Window {
+    __macFlipbook?: typeof viewer;
+    __openMacPdf?: (url: string) => void;
+    webkit?: {
+      messageHandlers?: {
+        macApp?: {
+          postMessage: (msg: Record<string, unknown>) => void;
+        };
+      };
+    };
+  }
+}
+
+window.__macFlipbook = viewer;
+window.__openMacPdf = (url: string) => {
+  void viewer.load(url);
+};
+
+// Support dragging & dropping a PDF directly onto the window
+window.addEventListener('dragover', (e) => {
+  e.preventDefault();
+});
+window.addEventListener('drop', (e) => {
+  e.preventDefault();
+  const file = e.dataTransfer?.files?.[0];
+  if (file && (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf'))) {
+    void viewer.load(file);
+  }
+});
+
+// When inside the macOS app, let the Config drawer start collapsed for a clean native reader look
+if (window.webkit?.messageHandlers?.macApp) {
+  configDrawer.classList.add('is-hidden');
+}
     }
   });
 });
@@ -217,3 +254,40 @@ for (const el of [
 }
 
 syncViewerConfig();
+
+// Native macOS WKWebView integration bridge
+declare global {
+  interface Window {
+    __macFlipbook?: typeof viewer;
+    __openMacPdf?: (url: string) => void;
+    webkit?: {
+      messageHandlers?: {
+        macApp?: {
+          postMessage: (msg: Record<string, unknown>) => void;
+        };
+      };
+    };
+  }
+}
+
+window.__macFlipbook = viewer;
+window.__openMacPdf = (url: string) => {
+  void viewer.load(url);
+};
+
+// Support dragging & dropping a PDF directly onto the window
+window.addEventListener('dragover', (e) => {
+  e.preventDefault();
+});
+window.addEventListener('drop', (e) => {
+  e.preventDefault();
+  const file = e.dataTransfer?.files?.[0];
+  if (file && (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf'))) {
+    void viewer.load(file);
+  }
+});
+
+// When inside the macOS app, let the Config drawer start collapsed for a clean native reader look
+if (window.webkit?.messageHandlers?.macApp) {
+  configDrawer.classList.add('is-hidden');
+}

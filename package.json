@@ -81,7 +81,8 @@
     "test:watch": "vitest",
     "prepublishOnly": "npm run typecheck && npm test && npm run build",
     "demo:gen-pdf": "node scripts/generate-sample-pdf.mjs",
-    "demo": "vite example"
+    "demo": "vite example",
+    "mac:build": "node scripts/build-mac-app.mjs"
   },
   "keywords": [
     "pdf",

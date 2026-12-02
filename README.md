@@ -210,6 +210,25 @@ npm install github:Ahmedz182/PDF-Flip-Book
 
 ---
 
+## macOS Desktop App (`PDF Flip Book.app` / `.dmg`)
+
+You can also install and run **PDF Flip Book** as a standalone native macOS PDF viewer app (Universal `arm64` + `x86_64`, built with Swift + `WKWebView`):
+
+- **Features:**
+  - Native macOS Menu Bar (`File → Open PDF… ⌘O`, `View → Toggle Dark Mode ⌘D`, `Toggle Edit & Annotate ⌘E`, `Go → Front/End Cover`)
+  - Finder **Open With → PDF Flip Book** `.pdf` file association & drag-and-drop support
+  - Offline embedded PDF.js engine + custom app icon (`AppIcon.icns`)
+- **Build Locally on macOS:**
+  ```bash
+  npm run mac:build
+  ```
+  This creates:
+  - `dist-mac/PDF Flip Book.app`
+  - `dist-mac/PDF-Flip-Book-macOS.dmg` (open the `.dmg` and drag **PDF Flip Book** into **Applications**)
+- **Automated Releases:** Tagged releases (`v*.*.*`) also build and attach `PDF-Flip-Book-macOS.dmg` automatically via [mac-release.yml](.github/workflows/mac-release.yml).
+
+---
+
 ## Usage Examples
 
 ### 1. Vanilla JS / TypeScript

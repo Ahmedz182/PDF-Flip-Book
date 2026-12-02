@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-mac/
 example/dist/
 *.tgz
 .DS_Store
