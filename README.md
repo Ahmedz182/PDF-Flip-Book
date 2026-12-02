@@ -9,19 +9,19 @@ Works seamlessly in **Vanilla JS / TypeScript**, **Web Components** (`<universal
 ## Screenshots
 
 ### 1. Closed Titled Hardcover Front Cover (Auto PDF Metadata)
-![Closed Front Cover](docs/screenshots/01-front-cover.png)
+![Closed Front Cover](https://raw.githubusercontent.com/Ahmedz182/PDF-Flip-Book/main/docs/screenshots/01-front-cover.png)
 
 ### 2. Open 2-Page Book Spread
-![Open Book Spread](docs/screenshots/02-open-spread.png)
+![Open Book Spread](https://raw.githubusercontent.com/Ahmedz182/PDF-Flip-Book/main/docs/screenshots/02-open-spread.png)
 
 ### 3. Live Interactive Corner-Curl Physics
-![Interactive Page Curl](docs/screenshots/03-page-curl.png)
+![Interactive Page Curl](https://raw.githubusercontent.com/Ahmedz182/PDF-Flip-Book/main/docs/screenshots/03-page-curl.png)
 
 ### 4. PDF Page Dark Mode & Edit / Annotation Toolbar
-![Dark Mode and Annotations](docs/screenshots/04-dark-mode-edit.png)
+![Dark Mode and Annotations](https://raw.githubusercontent.com/Ahmedz182/PDF-Flip-Book/main/docs/screenshots/04-dark-mode-edit.png)
 
 ### 5. Closed Back Cover Colophon & Clickable Copyright
-![Closed Back Cover](docs/screenshots/05-back-cover.png)
+![Closed Back Cover](https://raw.githubusercontent.com/Ahmedz182/PDF-Flip-Book/main/docs/screenshots/05-back-cover.png)
 
 ---
 

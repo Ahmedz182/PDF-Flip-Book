@@ -63,11 +63,23 @@
     "email": "iamahmedfayyaz@gmail.com",
     "url": "https://ahmedfayyaz.vercel.app"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ahmedz182/PDF-Flip-Book.git"
+  },
+  "homepage": "https://github.com/Ahmedz182/PDF-Flip-Book#readme",
+  "bugs": {
+    "url": "https://github.com/Ahmedz182/PDF-Flip-Book/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "tsup",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build",
     "demo:gen-pdf": "node scripts/generate-sample-pdf.mjs",
     "demo": "vite example"
   },
