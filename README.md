@@ -217,7 +217,12 @@ Download and install **PDF Flip Book** as a standalone native macOS PDF viewer a
 - **Direct Public Download (macOS 13+):**
   👉 **[Download PDF-Flip-Book-macOS.dmg](https://github.com/Ahmedz182/PDF-Flip-Book/releases/latest/download/PDF-Flip-Book-macOS.dmg)** *(from [GitHub Releases](https://github.com/Ahmedz182/PDF-Flip-Book/releases))*
   1. Open `PDF-Flip-Book-macOS.dmg` and drag **PDF Flip Book.app** into **Applications**.
-  2. First launch: right-click **PDF Flip Book.app → Open** (or allow in **System Settings → Privacy & Security** since the open-source build is ad-hoc signed).
+  2. **First launch (macOS Gatekeeper):** Because the open-source build is ad-hoc signed without a paid Apple Developer ID certificate, macOS shows `"PDF Flip Book" Not Opened` on first launch after downloading from GitHub:
+     - **Option A (System Settings):** Click **Done**, open **System Settings → Privacy & Security**, scroll down, and click **Open Anyway**.
+     - **Option B (Terminal, one-time):**
+       ```bash
+       xattr -cr "/Applications/PDF Flip Book.app"
+       ```
 
 - **Features:**
   - Native macOS Menu Bar (`File → Open PDF… ⌘O`, `Find in PDF… ⌘F`, `View → Toggle Dark Mode ⌘D`, `Toggle Edit & Annotate ⌘E`, `Go → Front/End Cover`)

@@ -58,6 +58,9 @@ const headerSearchBtn = $<HTMLButtonElement>('header-search-btn');
 const headerThemeBtn = $<HTMLButtonElement>('header-theme-btn');
 const headerThemeLabel = $<HTMLSpanElement>('header-theme-label');
 const toggleConfigBtn = $<HTMLButtonElement>('toggle-config-btn');
+const cfgCloseBtn = $<HTMLButtonElement>('cfg-close-btn');
+const cfgResetBtn = $<HTMLButtonElement>('cfg-reset-btn');
+const cfgCopyBtn = $<HTMLButtonElement>('cfg-copy-btn');
 const configDrawer = $<HTMLElement>('config-drawer');
 const fileInput = $<HTMLInputElement>('pdf-file-input');
 
@@ -113,8 +116,15 @@ function syncOuterThemeUi(): void {
 
 function syncViewerConfig(): void {
   outSpine.textContent = spineShadow.value;
-  outDuration.textContent = duration.value;
+  outDuration.textContent = `${duration.value}ms`;
   syncOuterThemeUi();
+
+  document.querySelectorAll<HTMLButtonElement>('.swatches button').forEach((btn) => {
+    btn.classList.toggle(
+      'is-selected',
+      btn.dataset.color?.toLowerCase() === coverColor.value.toLowerCase(),
+    );
+  });
 
   const pageDarkVal = pageDarkSelect.value;
   const pageDarkEnabled: boolean | 'auto' =
@@ -191,6 +201,65 @@ headerThemeBtn.addEventListener('click', () => {
 toggleConfigBtn.addEventListener('click', () => {
   const hidden = configDrawer.classList.toggle('is-hidden');
   toggleConfigBtn.setAttribute('aria-expanded', String(!hidden));
+});
+
+cfgCloseBtn.addEventListener('click', () => {
+  configDrawer.classList.add('is-hidden');
+  toggleConfigBtn.setAttribute('aria-expanded', 'false');
+});
+
+cfgResetBtn.addEventListener('click', () => {
+  bookEnabled.checked = true;
+  pageStacks.checked = true;
+  dropShadow.checked = true;
+  coverModeSelect.value = 'generated';
+  coverPresetSelect.value = 'classic-cloth';
+  coverTitleInput.value = '';
+  backCoverTitleInput.value = '';
+  coverColor.value = '#2e7d32';
+  spineShadow.value = '0.36';
+  curlEnabled.checked = true;
+  cornerHint.checked = true;
+  backside.value = 'next-page';
+  duration.value = '620';
+  modeSelect.value = 'auto';
+  themeSelect.value = 'light';
+  pageDarkSelect.value = 'auto';
+  pageDarkStyleSelect.value = 'smart';
+  toolbarSelect.value = 'bottom';
+  showCover.checked = true;
+  editModeCheck.checked = false;
+  pdfOnlyCheck.checked = false;
+  rtl.checked = false;
+  copyrightEnd.checked = true;
+  copyrightPages.checked = false;
+  copyrightText.value = '© 2026 Ahmed Fayyaz · iamahmedfayyaz@gmail.com';
+  copyrightPos.value = 'bottom-right';
+  syncViewerConfig();
+});
+
+cfgCopyBtn.addEventListener('click', () => {
+  if (!cfgJsonPre.textContent) return;
+  void navigator.clipboard?.writeText(cfgJsonPre.textContent);
+  const prev = cfgCopyBtn.textContent;
+  cfgCopyBtn.textContent = 'Copied!';
+  setTimeout(() => {
+    cfgCopyBtn.textContent = prev || 'Copy';
+  }, 1400);
+});
+
+document.querySelectorAll<HTMLButtonElement>('.inspector-tab').forEach((tab) => {
+  tab.addEventListener('click', () => {
+    const target = tab.dataset.tab;
+    document.querySelectorAll<HTMLButtonElement>('.inspector-tab').forEach((t) => {
+      const active = t === tab;
+      t.classList.toggle('is-active', active);
+      t.setAttribute('aria-selected', String(active));
+    });
+    document.querySelectorAll<HTMLElement>('.inspector-panel').forEach((panel) => {
+      panel.classList.toggle('is-active', panel.dataset.panel === target);
+    });
+  });
 });
 
 fileInput.addEventListener('change', () => {

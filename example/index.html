@@ -56,184 +56,302 @@
           <div id="viewer-container"></div>
         </section>
 
-        <aside id="config-drawer" class="demo-config-pane">
-          <div class="config-scroll">
-            <h2>Live Configuration</h2>
-
-            <div class="cfg-group">
-              <h3>Book &amp; Cover</h3>
-              <label class="cfg-check">
-                <input id="cfg-book-enabled" type="checkbox" checked />
-                <span>Hardcover Frame</span>
-              </label>
-              <label class="cfg-check">
-                <input id="cfg-page-stacks" type="checkbox" checked />
-                <span>Page Stack Edges</span>
-              </label>
-              <label class="cfg-check">
-                <input id="cfg-drop-shadow" type="checkbox" checked />
-                <span>Book Drop Shadow</span>
-              </label>
-              <label class="cfg-field">
-                <span>Cover Mode</span>
-                <select id="cfg-cover-mode">
-                  <option value="generated" selected>Titled Hardcover (Front &amp; Back)</option>
-                  <option value="first-page">PDF Page 1 as Cover</option>
-                  <option value="none">No Cover (Start Open)</option>
-                </select>
-              </label>
-              <label class="cfg-field">
-                <span>Cover Style Preset</span>
-                <select id="cfg-cover-preset">
-                  <option value="classic-cloth" selected>Classic Cloth &amp; Gold Foil</option>
-                  <option value="minimal-modern">Minimal Modern Editorial</option>
-                  <option value="leather-folio">Executive Leather Folio</option>
-                  <option value="gradient-glass">Studio Gradient Glass</option>
-                  <option value="bold-typography">Bold Typography Poster</option>
-                </select>
-              </label>
-              <label class="cfg-field">
-                <span>Front Cover Title (Optional)</span>
-                <input id="cfg-cover-title" type="text" placeholder="Auto from PDF metadata title" />
-              </label>
-              <label class="cfg-field">
-                <span>Back Cover Title (Optional)</span>
-                <input id="cfg-back-cover-title" type="text" placeholder="Auto / Finis" />
-              </label>
-              <div class="cfg-btn-row">
-                <button id="btn-front-cover" type="button" class="demo-secondary-btn">Go Front Cover</button>
-                <button id="btn-back-cover" type="button" class="demo-secondary-btn">Go End Cover</button>
+        <aside id="config-drawer" class="demo-config-pane" aria-label="Customize Viewer">
+          <div class="inspector-top">
+            <div class="inspector-header">
+              <div class="inspector-title">
+                <h2>Customize</h2>
+                <span class="inspector-sub">Live Studio</span>
               </div>
-              <label class="cfg-field">
-                <span>Cover Color</span>
-                <div class="color-row">
-                  <input id="cfg-cover-color" type="color" value="#2e7d32" />
-                  <div class="swatches">
-                    <button type="button" data-color="#2e7d32" style="background:#2e7d32" title="Classic Green"></button>
-                    <button type="button" data-color="#1e3a5f" style="background:#1e3a5f" title="Navy Cloth"></button>
-                    <button type="button" data-color="#7f1d1d" style="background:#7f1d1d" title="Burgundy"></button>
-                    <button type="button" data-color="#27272a" style="background:#27272a" title="Charcoal"></button>
+              <div class="inspector-header-actions">
+                <button id="cfg-reset-btn" type="button" class="inspector-chip-btn" title="Reset defaults">
+                  Reset
+                </button>
+                <button id="cfg-close-btn" type="button" class="inspector-close-btn" title="Hide panel" aria-label="Hide panel">
+                  ×
+                </button>
+              </div>
+            </div>
+
+            <div class="inspector-tabs" role="tablist">
+              <button type="button" class="inspector-tab is-active" data-tab="book" role="tab" aria-selected="true">Book</button>
+              <button type="button" class="inspector-tab" data-tab="reading" role="tab" aria-selected="false">Reading</button>
+              <button type="button" class="inspector-tab" data-tab="theme" role="tab" aria-selected="false">Theme</button>
+              <button type="button" class="inspector-tab" data-tab="export" role="tab" aria-selected="false">Export</button>
+            </div>
+          </div>
+
+          <div class="config-scroll">
+            <!-- TAB 1: BOOK & COVERS -->
+            <div class="inspector-panel is-active" data-panel="book">
+              <div class="cfg-card">
+                <div class="cfg-card-title">Hardcover Frame</div>
+
+                <label class="cfg-switch-row">
+                  <span>Show Hardcover</span>
+                  <span class="cfg-switch">
+                    <input id="cfg-book-enabled" type="checkbox" checked />
+                    <span class="cfg-slider"></span>
+                  </span>
+                </label>
+
+                <label class="cfg-switch-row">
+                  <span>Page Stack Edges</span>
+                  <span class="cfg-switch">
+                    <input id="cfg-page-stacks" type="checkbox" checked />
+                    <span class="cfg-slider"></span>
+                  </span>
+                </label>
+
+                <label class="cfg-switch-row">
+                  <span>Ambient Drop Shadow</span>
+                  <span class="cfg-switch">
+                    <input id="cfg-drop-shadow" type="checkbox" checked />
+                    <span class="cfg-slider"></span>
+                  </span>
+                </label>
+
+                <div class="cfg-field">
+                  <div class="cfg-field-head">
+                    <span>Spine Shadow</span>
+                    <output id="out-spine" class="cfg-pill-val">0.36</output>
+                  </div>
+                  <input id="cfg-spine-shadow" type="range" min="0" max="1" step="0.02" value="0.36" />
+                </div>
+              </div>
+
+              <div class="cfg-card">
+                <div class="cfg-card-title">Cover Design &amp; Title</div>
+
+                <label class="cfg-field">
+                  <span>Cover Mode</span>
+                  <select id="cfg-cover-mode">
+                    <option value="generated" selected>Titled Hardcover (Start &amp; End)</option>
+                    <option value="first-page">PDF Page 1 as Cover</option>
+                    <option value="none">No Cover (Open Directly)</option>
+                  </select>
+                </label>
+
+                <label class="cfg-field">
+                  <span>Cover Style Preset</span>
+                  <select id="cfg-cover-preset">
+                    <option value="classic-cloth" selected>Classic Cloth &amp; Gold Foil</option>
+                    <option value="minimal-modern">Minimal Modern Editorial</option>
+                    <option value="leather-folio">Executive Leather Folio</option>
+                    <option value="gradient-glass">Studio Gradient Glass</option>
+                    <option value="bold-typography">Bold Typography Poster</option>
+                  </select>
+                </label>
+
+                <div class="cfg-field">
+                  <span>Cover Color</span>
+                  <div class="color-row">
+                    <label class="color-picker-pill" title="Custom color">
+                      <input id="cfg-cover-color" type="color" value="#2e7d32" />
+                    </label>
+                    <div class="swatches">
+                      <button type="button" data-color="#2e7d32" style="background:#2e7d32" title="Classic Green" class="is-selected"></button>
+                      <button type="button" data-color="#1e3a5f" style="background:#1e3a5f" title="Navy Cloth"></button>
+                      <button type="button" data-color="#7f1d1d" style="background:#7f1d1d" title="Burgundy"></button>
+                      <button type="button" data-color="#27272a" style="background:#27272a" title="Charcoal"></button>
+                      <button type="button" data-color="#5b21b6" style="background:#5b21b6" title="Royal Plum"></button>
+                    </div>
                   </div>
                 </div>
-              </label>
-              <label class="cfg-field">
-                <span>Spine Shadow (<output id="out-spine">0.36</output>)</span>
-                <input id="cfg-spine-shadow" type="range" min="0" max="1" step="0.02" value="0.36" />
-              </label>
+
+                <label class="cfg-field">
+                  <span>Front Cover Title</span>
+                  <input id="cfg-cover-title" type="text" placeholder="Auto from PDF metadata" />
+                </label>
+
+                <label class="cfg-field">
+                  <span>Back Cover Title</span>
+                  <input id="cfg-back-cover-title" type="text" placeholder="Auto / Finis" />
+                </label>
+
+                <div class="cfg-btn-row">
+                  <button id="btn-front-cover" type="button" class="cfg-action-btn">Front Cover</button>
+                  <button id="btn-back-cover" type="button" class="cfg-action-btn">End Cover</button>
+                </div>
+              </div>
             </div>
 
-            <div class="cfg-group">
-              <h3>Page Curl Physics</h3>
-              <label class="cfg-check">
-                <input id="cfg-curl-enabled" type="checkbox" checked />
-                <span>Corner Curl Enabled</span>
-              </label>
-              <label class="cfg-check">
-                <input id="cfg-corner-hint" type="checkbox" checked />
-                <span>Hover Corner Hint</span>
-              </label>
-              <label class="cfg-field">
-                <span>Backside Mode</span>
-                <select id="cfg-backside">
-                  <option value="next-page" selected>Next Page (Duplex)</option>
-                  <option value="translucent">Translucent Bleed</option>
-                  <option value="paper">Blank Paper</option>
-                </select>
-              </label>
-              <label class="cfg-field">
-                <span>Flip Duration (<output id="out-duration">620</output>ms)</span>
-                <input id="cfg-duration" type="range" min="200" max="1400" step="20" value="620" />
-              </label>
+            <!-- TAB 2: READING & CURL PHYSICS -->
+            <div class="inspector-panel" data-panel="reading">
+              <div class="cfg-card">
+                <div class="cfg-card-title">Layout &amp; Spread</div>
+
+                <label class="cfg-field">
+                  <span>View Mode</span>
+                  <select id="cfg-mode">
+                    <option value="auto" selected>Auto (Responsive)</option>
+                    <option value="book">2-Page Book Spread</option>
+                    <option value="single">Single Page Flip</option>
+                  </select>
+                </label>
+
+                <label class="cfg-switch-row">
+                  <span>Closed Cover Start &amp; End</span>
+                  <span class="cfg-switch">
+                    <input id="cfg-show-cover" type="checkbox" checked />
+                    <span class="cfg-slider"></span>
+                  </span>
+                </label>
+
+                <label class="cfg-switch-row">
+                  <span>Right-to-Left (RTL)</span>
+                  <span class="cfg-switch">
+                    <input id="cfg-rtl" type="checkbox" />
+                    <span class="cfg-slider"></span>
+                  </span>
+                </label>
+              </div>
+
+              <div class="cfg-card">
+                <div class="cfg-card-title">Corner Curl Physics</div>
+
+                <label class="cfg-switch-row">
+                  <span>Interactive Corner Curl</span>
+                  <span class="cfg-switch">
+                    <input id="cfg-curl-enabled" type="checkbox" checked />
+                    <span class="cfg-slider"></span>
+                  </span>
+                </label>
+
+                <label class="cfg-switch-row">
+                  <span>Hover Corner Hint</span>
+                  <span class="cfg-switch">
+                    <input id="cfg-corner-hint" type="checkbox" checked />
+                    <span class="cfg-slider"></span>
+                  </span>
+                </label>
+
+                <label class="cfg-field">
+                  <span>Curled Backside Content</span>
+                  <select id="cfg-backside">
+                    <option value="next-page" selected>Next Page (Duplex)</option>
+                    <option value="translucent">Translucent Bleed</option>
+                    <option value="paper">Blank Paper</option>
+                  </select>
+                </label>
+
+                <div class="cfg-field">
+                  <div class="cfg-field-head">
+                    <span>Flip Animation Speed</span>
+                    <output id="out-duration" class="cfg-pill-val">620ms</output>
+                  </div>
+                  <input id="cfg-duration" type="range" min="200" max="1400" step="20" value="620" />
+                </div>
+              </div>
             </div>
 
-            <div class="cfg-group">
-              <h3>Layout &amp; Theme</h3>
-              <label class="cfg-field">
-                <span>View Mode</span>
-                <select id="cfg-mode">
-                  <option value="auto" selected>Auto (Responsive)</option>
-                  <option value="book">2-Page Book Spread</option>
-                  <option value="single">Single Page Flip</option>
-                </select>
-              </label>
-              <label class="cfg-field">
-                <span>Theme</span>
-                <select id="cfg-theme">
-                  <option value="light" selected>Light</option>
-                  <option value="dark">Dark</option>
-                  <option value="auto">System Auto</option>
-                </select>
-              </label>
-              <label class="cfg-field">
-                <span>PDF Page Dark Mode</span>
-                <select id="cfg-page-dark">
-                  <option value="auto" selected>Auto (Follows Theme)</option>
-                  <option value="true">Always Dark Pages</option>
-                  <option value="false">Always Light Pages</option>
-                </select>
-              </label>
-              <label class="cfg-field">
-                <span>Page Dark Style</span>
-                <select id="cfg-page-dark-style">
-                  <option value="smart" selected>Smart (Preserve Colors)</option>
-                  <option value="invert">Pure Invert</option>
-                  <option value="sepia-dark">Warm Sepia Dark</option>
-                </select>
-              </label>
-              <label class="cfg-field">
-                <span>Toolbar Position</span>
-                <select id="cfg-toolbar">
-                  <option value="bottom" selected>Bottom</option>
-                  <option value="top">Top</option>
-                  <option value="floating">Floating Pill</option>
-                  <option value="none">Hidden</option>
-                </select>
-              </label>
-              <label class="cfg-check">
-                <input id="cfg-show-cover" type="checkbox" checked />
-                <span>Closed Cover Start &amp; End</span>
-              </label>
-              <label class="cfg-check">
-                <input id="cfg-edit-mode" type="checkbox" />
-                <span>Edit &amp; Annotate Mode</span>
-              </label>
-              <label class="cfg-check">
-                <input id="cfg-pdf-only" type="checkbox" />
-                <span>PDF-Only Embed (No Chrome)</span>
-              </label>
-              <label class="cfg-check">
-                <input id="cfg-rtl" type="checkbox" />
-                <span>Right-to-Left (RTL)</span>
-              </label>
+            <!-- TAB 3: THEME, DARK PAGES & TOOLS -->
+            <div class="inspector-panel" data-panel="theme">
+              <div class="cfg-card">
+                <div class="cfg-card-title">Appearance &amp; Dark Pages</div>
+
+                <label class="cfg-field">
+                  <span>App Theme</span>
+                  <select id="cfg-theme">
+                    <option value="light" selected>Light</option>
+                    <option value="dark">Dark</option>
+                    <option value="auto">System Auto</option>
+                  </select>
+                </label>
+
+                <label class="cfg-field">
+                  <span>PDF Page Dark Mode</span>
+                  <select id="cfg-page-dark">
+                    <option value="auto" selected>Auto (Follows Theme)</option>
+                    <option value="true">Always Dark Pages</option>
+                    <option value="false">Always Light Pages</option>
+                  </select>
+                </label>
+
+                <label class="cfg-field">
+                  <span>Page Dark Filter Style</span>
+                  <select id="cfg-page-dark-style">
+                    <option value="smart" selected>Smart (Preserve Colors)</option>
+                    <option value="invert">Pure Invert</option>
+                    <option value="sepia-dark">Warm Sepia Dark</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="cfg-card">
+                <div class="cfg-card-title">Chrome &amp; Workspace</div>
+
+                <label class="cfg-field">
+                  <span>Toolbar Position</span>
+                  <select id="cfg-toolbar">
+                    <option value="bottom" selected>Bottom Bar</option>
+                    <option value="top">Top Bar</option>
+                    <option value="floating">Floating Pill</option>
+                    <option value="none">Hidden</option>
+                  </select>
+                </label>
+
+                <label class="cfg-switch-row">
+                  <span>Edit &amp; Annotate Mode</span>
+                  <span class="cfg-switch">
+                    <input id="cfg-edit-mode" type="checkbox" />
+                    <span class="cfg-slider"></span>
+                  </span>
+                </label>
+
+                <label class="cfg-switch-row">
+                  <span>PDF-Only Embed (No Chrome)</span>
+                  <span class="cfg-switch">
+                    <input id="cfg-pdf-only" type="checkbox" />
+                    <span class="cfg-slider"></span>
+                  </span>
+                </label>
+              </div>
             </div>
 
-            <div class="cfg-group">
-              <h3>Copyright in PDF</h3>
-              <label class="cfg-check">
-                <input id="cfg-copyright-end" type="checkbox" checked />
-                <span>Show at End (Cover / Last Page)</span>
-              </label>
-              <label class="cfg-check">
-                <input id="cfg-copyright-pages" type="checkbox" />
-                <span>Show on All Pages</span>
-              </label>
-              <label class="cfg-field">
-                <span>Copyright Text</span>
-                <input id="cfg-copyright-text" type="text" value="© 2026 Ahmed Fayyaz · iamahmedfayyaz@gmail.com" />
-              </label>
-              <label class="cfg-field">
-                <span>Page Position</span>
-                <select id="cfg-copyright-pos">
-                  <option value="bottom-right" selected>Bottom Right</option>
-                  <option value="bottom-center">Bottom Center</option>
-                  <option value="bottom-left">Bottom Left</option>
-                </select>
-              </label>
-            </div>
+            <!-- TAB 4: COPYRIGHT & CONFIG JSON -->
+            <div class="inspector-panel" data-panel="export">
+              <div class="cfg-card">
+                <div class="cfg-card-title">Copyright in PDF</div>
 
-            <div class="cfg-group">
-              <h3>Current Config JSON</h3>
-              <pre id="cfg-json" class="cfg-json"></pre>
+                <label class="cfg-switch-row">
+                  <span>Show at End (Cover / Last Page)</span>
+                  <span class="cfg-switch">
+                    <input id="cfg-copyright-end" type="checkbox" checked />
+                    <span class="cfg-slider"></span>
+                  </span>
+                </label>
+
+                <label class="cfg-switch-row">
+                  <span>Show on All Pages</span>
+                  <span class="cfg-switch">
+                    <input id="cfg-copyright-pages" type="checkbox" />
+                    <span class="cfg-slider"></span>
+                  </span>
+                </label>
+
+                <label class="cfg-field">
+                  <span>Copyright Text</span>
+                  <input id="cfg-copyright-text" type="text" value="© 2026 Ahmed Fayyaz · iamahmedfayyaz@gmail.com" />
+                </label>
+
+                <label class="cfg-field">
+                  <span>Page Footer Alignment</span>
+                  <select id="cfg-copyright-pos">
+                    <option value="bottom-right" selected>Bottom Right</option>
+                    <option value="bottom-center">Bottom Center</option>
+                    <option value="bottom-left">Bottom Left</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="cfg-card">
+                <div class="cfg-field-head">
+                  <span class="cfg-card-title" style="margin:0">Live Config JSON</span>
+                  <button id="cfg-copy-btn" type="button" class="inspector-chip-btn">Copy</button>
+                </div>
+                <pre id="cfg-json" class="cfg-json"></pre>
+              </div>
             </div>
           </div>
         </aside>

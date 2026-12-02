@@ -104,11 +104,28 @@ function assembleBundleAndDmg() {
   // Ad-hoc sign so macOS allows launching locally without notarization warnings
   run('codesign', ['--force', '--deep', '--sign', '-', APP_BUNDLE]);
 
-  // Build compressed .dmg installer with Applications shortcut
+  // Build compressed .dmg installer with Applications shortcut & first-launch note
   fs.rmSync(DMG_STAGING, { recursive: true, force: true });
   fs.mkdirSync(DMG_STAGING, { recursive: true });
   fs.cpSync(APP_BUNDLE, path.join(DMG_STAGING, `${APP_NAME}.app`), { recursive: true });
   fs.symlinkSync('/Applications', path.join(DMG_STAGING, 'Applications'));
+  fs.writeFileSync(
+    path.join(DMG_STAGING, 'How to Open (macOS).txt'),
+    [
+      'PDF Flip Book — macOS Installation',
+      '===================================',
+      '',
+      '1. Drag "PDF Flip Book.app" into "Applications".',
+      '2. Because this open-source app is not signed with a paid Apple Developer ID,',
+      '   macOS Gatekeeper may show ""PDF Flip Book" Not Opened" on first launch.',
+      '',
+      'To open it (one-time step):',
+      '  Option A: Open System Settings -> Privacy & Security -> scroll down -> click "Open Anyway".',
+      '  Option B: Run in Terminal:',
+      '    xattr -cr "/Applications/PDF Flip Book.app"',
+      '',
+    ].join('\n'),
+  );
 
   fs.rmSync(DMG_PATH, { force: true });
   run('hdiutil', [
