@@ -256,22 +256,99 @@ export const VIEWER_CSS = `
   color: var(--upv-muted);
 }
 
-.upv-zoom-select {
+.upv-zoom-control {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.upv-zoom-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   height: 28px;
-  padding: 0 6px;
-  border: 1px solid var(--upv-border);
+  padding: 0 8px;
+  border: 1px solid transparent;
   border-radius: 6px;
-  background: var(--upv-panel-bg);
+  background: transparent;
   color: var(--upv-toolbar-text);
   font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease;
 }
 
-.upv-zoom-select:focus {
-  outline: 2px solid var(--upv-accent);
-  outline-offset: -1px;
+.upv-zoom-trigger:hover,
+.upv-zoom-trigger[aria-expanded="true"] {
+  background: var(--upv-toolbar-hover);
+  border-color: var(--upv-border);
+}
+
+.upv-zoom-trigger svg {
+  width: 12px;
+  height: 12px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.72;
+}
+
+.upv-zoom-menu {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%);
+  min-width: 112px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--upv-panel-bg);
+  border: 1px solid var(--upv-border);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
+  backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 40;
+}
+
+.upv-zoom-menu[hidden] {
+  display: none;
+}
+
+.upv-root[data-toolbar="top"] .upv-zoom-menu {
+  bottom: auto;
+  top: calc(100% + 8px);
+}
+
+.upv-zoom-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 5px 9px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--upv-toolbar-text);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  cursor: pointer;
+}
+
+.upv-zoom-item:hover {
+  background: var(--upv-toolbar-hover);
+}
+
+.upv-zoom-item[data-active="true"] {
+  background: color-mix(in srgb, var(--upv-accent) 14%, transparent);
+  color: var(--upv-accent);
+  font-weight: 600;
 }
 
 /* Thumbnails Drawer */

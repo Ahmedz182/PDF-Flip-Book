@@ -157,7 +157,8 @@ export class PdfFlipbookViewer {
 
   private pageInputEl: HTMLInputElement | null = null;
   private totalLabelEl: HTMLSpanElement | null = null;
-  private zoomSelectEl: HTMLSelectElement | null = null;
+  private zoomTriggerEl: HTMLButtonElement | null = null;
+  private zoomMenuEl: HTMLDivElement | null = null;
   private modeBtnEl: HTMLButtonElement | null = null;
   private thumbsBtnEl: HTMLButtonElement | null = null;
   private editBtnEl: HTMLButtonElement | null = null;
@@ -539,10 +540,21 @@ export class PdfFlipbookViewer {
       const zoomOutBtn = this.makeBtn(ICONS.zoomOut, labels.zoomOut, () =>
         this.zoomOut(),
       );
-      const zoomSelect = document.createElement('select');
-      zoomSelect.className = 'upv-zoom-select';
-      zoomSelect.title = labels.resetZoom;
-      zoomSelect.setAttribute('aria-label', labels.resetZoom);
+      const zoomControl = document.createElement('div');
+      zoomControl.className = 'upv-zoom-control';
+
+      const zoomTrigger = document.createElement('button');
+      zoomTrigger.type = 'button';
+      zoomTrigger.className = 'upv-zoom-trigger';
+      zoomTrigger.title = `${labels.resetZoom} (double-click to reset)`;
+      zoomTrigger.setAttribute('aria-haspopup', 'menu');
+      zoomTrigger.setAttribute('aria-expanded', 'false');
+
+      const zoomMenu = document.createElement('div');
+      zoomMenu.className = 'upv-zoom-menu';
+      zoomMenu.hidden = true;
+      zoomMenu.setAttribute('role', 'menu');
+
       const presets = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5].filter(
         (z) => z >= this.config.zoom.min - 0.001 && z <= this.config.zoom.max + 0.001,
       );
@@ -551,26 +563,45 @@ export class PdfFlipbookViewer {
         presets.sort((a, b) => a - b);
       }
       for (const z of presets) {
-        const opt = document.createElement('option');
-        opt.value = String(z);
-        opt.textContent = z === 1 ? '100% (Fit)' : `${Math.round(z * 100)}%`;
-        zoomSelect.appendChild(opt);
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'upv-zoom-item';
+        item.dataset.zoom = String(z);
+        item.setAttribute('role', 'menuitemradio');
+        const label = document.createElement('span');
+        label.textContent = z === 1 ? '100% · Fit' : `${Math.round(z * 100)}%`;
+        item.appendChild(label);
+        item.addEventListener('click', () => {
+          this.setZoom(z);
+          zoomMenu.hidden = true;
+          zoomTrigger.setAttribute('aria-expanded', 'false');
+        });
+        zoomMenu.appendChild(item);
       }
-      zoomSelect.addEventListener('change', () => {
-        const val = parseFloat(zoomSelect.value);
-        if (!Number.isNaN(val)) {
-          this.setZoom(val);
-        }
+
+      zoomTrigger.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        const open = zoomMenu.hidden;
+        zoomMenu.hidden = !open;
+        zoomTrigger.setAttribute('aria-expanded', String(open));
       });
-      zoomSelect.addEventListener('dblclick', () => this.setZoom(1));
+      zoomTrigger.addEventListener('dblclick', (ev) => {
+        ev.stopPropagation();
+        zoomMenu.hidden = true;
+        zoomTrigger.setAttribute('aria-expanded', 'false');
+        this.setZoom(1);
+      });
 
       const zoomInBtn = this.makeBtn(ICONS.zoomIn, labels.zoomIn, () =>
         this.zoomIn(),
       );
-      this.zoomSelectEl = zoomSelect;
-      rightGroup.append(zoomOutBtn, zoomSelect, zoomInBtn);
+      zoomControl.append(zoomTrigger, zoomMenu);
+      this.zoomTriggerEl = zoomTrigger;
+      this.zoomMenuEl = zoomMenu;
+      rightGroup.append(zoomOutBtn, zoomControl, zoomInBtn);
     } else {
-      this.zoomSelectEl = null;
+      this.zoomTriggerEl = null;
+      this.zoomMenuEl = null;
     }
 
     if (controls.showDownload || controls.showPrint || controls.showFullscreen) {
@@ -791,6 +822,7 @@ export class PdfFlipbookViewer {
     this.prevArrowBtn.addEventListener('click', this.handleLeftArrowClick);
     this.nextArrowBtn.addEventListener('click', this.handleRightArrowClick);
     this.rootEl.addEventListener('keydown', this.handleKeyDown);
+    document.addEventListener('pointerdown', this.handleDocumentPointerDown);
     document.addEventListener('fullscreenchange', this.handleFullscreenChange);
   }
 
@@ -812,8 +844,22 @@ export class PdfFlipbookViewer {
     this.prevArrowBtn.removeEventListener('click', this.handleLeftArrowClick);
     this.nextArrowBtn.removeEventListener('click', this.handleRightArrowClick);
     this.rootEl.removeEventListener('keydown', this.handleKeyDown);
+    document.removeEventListener('pointerdown', this.handleDocumentPointerDown);
     document.removeEventListener('fullscreenchange', this.handleFullscreenChange);
   }
+
+  private handleDocumentPointerDown = (e: PointerEvent): void => {
+    if (!this.zoomMenuEl || this.zoomMenuEl.hidden) return;
+    const target = e.target as Node | null;
+    if (
+      target &&
+      (this.zoomMenuEl.contains(target) || this.zoomTriggerEl?.contains(target))
+    ) {
+      return;
+    }
+    this.zoomMenuEl.hidden = true;
+    this.zoomTriggerEl?.setAttribute('aria-expanded', 'false');
+  };
 
   private handleLeftArrowClick = (): void => {
     void (this.config.rtl ? this.nextPage() : this.prevPage());
@@ -2247,28 +2293,17 @@ export class PdfFlipbookViewer {
     if (this.totalLabelEl) {
       this.totalLabelEl.textContent = `${this.config.labels.ofLabel} ${this.totalPages}`;
     }
-    if (this.zoomSelectEl) {
-      const customOpt = this.zoomSelectEl.querySelector<HTMLOptionElement>('option[data-custom="true"]');
-      let matched = false;
-      for (const opt of Array.from(this.zoomSelectEl.options)) {
-        if (opt.dataset.custom === 'true') continue;
-        const optVal = parseFloat(opt.value);
-        if (!Number.isNaN(optVal) && Math.abs(optVal - this.zoom) < 0.015) {
-          this.zoomSelectEl.value = opt.value;
-          matched = true;
-          break;
-        }
-      }
-      if (!matched) {
-        const opt = customOpt ?? document.createElement('option');
-        opt.dataset.custom = 'true';
-        opt.value = String(this.zoom);
-        opt.textContent = `${Math.round(this.zoom * 100)}%`;
-        if (!customOpt) this.zoomSelectEl.appendChild(opt);
-        this.zoomSelectEl.value = opt.value;
-      } else if (customOpt) {
-        customOpt.remove();
-      }
+    if (this.zoomTriggerEl) {
+      const pct = Math.round(this.zoom * 100);
+      this.zoomTriggerEl.innerHTML = `<span>${pct}%</span><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>`;
+    }
+    if (this.zoomMenuEl) {
+      this.zoomMenuEl.querySelectorAll<HTMLButtonElement>('.upv-zoom-item').forEach((item) => {
+        const val = parseFloat(item.dataset.zoom || '');
+        const active = !Number.isNaN(val) && Math.abs(val - this.zoom) < 0.015;
+        item.dataset.active = String(active);
+        item.setAttribute('aria-checked', String(active));
+      });
     }
     if (this.modeBtnEl) {
       this.modeBtnEl.innerHTML =

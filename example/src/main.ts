@@ -58,7 +58,11 @@ const viewer = createPdfFlipbook('#viewer-container', {
 const $ = <T extends HTMLElement>(id: string) =>
   document.getElementById(id) as T;
 
+const topZone = $<HTMLDivElement>('demo-top-zone');
+const titlePill = $<HTMLDivElement>('demo-title-pill');
+const pillTitleEl = $<HTMLSpanElement>('demo-pill-title');
 const demoHeader = document.querySelector<HTMLElement>('.demo-header');
+const docTitleEl = $<HTMLHeadingElement>('demo-doc-title');
 const docMetaEl = $<HTMLSpanElement>('demo-doc-meta');
 const headerSearchBtn = $<HTMLButtonElement>('header-search-btn');
 const headerThemeBtn = $<HTMLButtonElement>('header-theme-btn');
@@ -108,9 +112,66 @@ const cfgJsonPre = $<HTMLPreElement>('cfg-json');
 
 if (startPdfOnly) {
   pdfOnlyCheck.checked = true;
-  if (demoHeader) demoHeader.style.display = 'none';
+  if (topZone) topZone.style.display = 'none';
   configDrawer.classList.add('is-hidden');
 }
+
+let topIdleTimer: number | null = null;
+let dockPinnedByHover = false;
+
+function scheduleTitleAutoHide(): void {
+  if (topIdleTimer !== null) {
+    window.clearTimeout(topIdleTimer);
+  }
+  topZone.classList.remove('is-idle');
+  topIdleTimer = window.setTimeout(() => {
+    if (!dockPinnedByHover) {
+      topZone.classList.add('is-idle');
+    }
+  }, 2400);
+}
+
+function setDockOpen(open: boolean): void {
+  topZone.classList.toggle('is-open', open);
+  if (open) {
+    topZone.classList.remove('is-idle');
+    if (topIdleTimer !== null) window.clearTimeout(topIdleTimer);
+  } else {
+    scheduleTitleAutoHide();
+  }
+}
+
+titlePill.addEventListener('click', () => {
+  dockPinnedByHover = true;
+  setDockOpen(true);
+});
+titlePill.addEventListener('mouseenter', () => {
+  dockPinnedByHover = true;
+  setDockOpen(true);
+});
+demoHeader?.addEventListener('mouseenter', () => {
+  dockPinnedByHover = true;
+  setDockOpen(true);
+});
+demoHeader?.addEventListener('mouseleave', () => {
+  dockPinnedByHover = false;
+  setDockOpen(false);
+});
+window.addEventListener('mousemove', (e) => {
+  if (startPdfOnly) return;
+  const inSidebar = !configDrawer.classList.contains('is-hidden') &&
+    e.clientX >= window.innerWidth - configDrawer.offsetWidth;
+  if (e.clientY <= 48 && !inSidebar) {
+    dockPinnedByHover = true;
+    setDockOpen(true);
+  } else if (dockPinnedByHover && e.clientY > 72) {
+    dockPinnedByHover = false;
+    setDockOpen(false);
+  } else if (!dockPinnedByHover) {
+    scheduleTitleAutoHide();
+  }
+});
+scheduleTitleAutoHide();
 
 function syncOuterThemeUi(): void {
   const val = themeSelect.value;
@@ -197,7 +258,11 @@ function syncViewerConfig(): void {
 }
 
 viewer.on('ready', ({ totalPages, title }) => {
-  docMetaEl.textContent = `${title || 'Document'} · ${totalPages} Pages`;
+  const cleanTitle = title || 'PDF Flip Book';
+  pillTitleEl.textContent = cleanTitle;
+  docTitleEl.textContent = cleanTitle;
+  docMetaEl.textContent = `${totalPages} Pages`;
+  scheduleTitleAutoHide();
 });
 
 viewer.on('editModeChange', ({ editable }) => {

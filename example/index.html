@@ -8,51 +8,53 @@
   </head>
   <body>
     <div class="demo-shell">
-      <header class="demo-header">
-        <div class="demo-brand">
-          <div class="demo-logo" aria-hidden="true">
-            <svg viewBox="0 0 36 36" fill="none">
-              <rect x="2" y="2" width="32" height="32" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
-              <rect x="8" y="6" width="20" height="24" rx="3" fill="#141518"/>
-              <rect x="8" y="6" width="3.5" height="24" rx="1.5" fill="#090a0c"/>
-              <rect x="12.5" y="9" width="12.5" height="18" rx="1.5" stroke="#e8c97a" stroke-width="1.2"/>
-              <line x1="15.5" y1="15.5" x2="22" y2="15.5" stroke="#e8c97a" stroke-width="1.6" stroke-linecap="round"/>
-              <line x1="16.8" y1="18.5" x2="20.7" y2="18.5" stroke="#e8c97a" stroke-width="1.3" stroke-linecap="round"/>
-              <path d="M22.5 24 L28 24 L22.5 29.5 Z" fill="#ffffff"/>
-              <path d="M22.5 29.5 L28 24 L28 29.5 Z" fill="#dedad0"/>
-            </svg>
-          </div>
-          <div class="demo-brand-text">
-            <div class="demo-title-row">
-              <h1>PDF Flip Book</h1>
-              <span class="demo-badge">v1.0.4</span>
-            </div>
-            <span id="demo-doc-meta" class="demo-doc-meta">Loading document…</span>
-          </div>
-        </div>
-        <div class="demo-actions">
-          <button id="header-search-btn" type="button" class="demo-icon-btn" title="Search in PDF (⌘F / Ctrl+F)">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <span>Search</span>
-          </button>
-          <button id="header-theme-btn" type="button" class="demo-icon-btn" title="Toggle Dark / Light Mode">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-            <span id="header-theme-label">Dark</span>
-          </button>
-          <label class="demo-upload-btn" title="Open any local PDF file">
-            <input id="pdf-file-input" type="file" accept="application/pdf" hidden />
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-            <span>Open PDF…</span>
-          </label>
-          <button id="toggle-config-btn" type="button" class="demo-secondary-btn" aria-expanded="true">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
-            <span>Customize</span>
-          </button>
-        </div>
-      </header>
-
       <main class="demo-main">
         <section class="demo-viewer-pane">
+          <div id="demo-top-zone" class="demo-top-zone">
+            <div id="demo-title-pill" class="demo-title-pill" title="Move cursor here for reader controls">
+              <span id="demo-pill-title">PDF Flip Book</span>
+            </div>
+
+            <header class="demo-header">
+              <div class="demo-brand">
+                <div class="demo-logo" aria-hidden="true">
+                  <svg viewBox="0 0 36 36" fill="none">
+                    <rect x="2" y="2" width="32" height="32" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+                    <rect x="8" y="6" width="20" height="24" rx="3" fill="#141518"/>
+                    <rect x="8" y="6" width="3.5" height="24" rx="1.5" fill="#090a0c"/>
+                    <rect x="12.5" y="9" width="12.5" height="18" rx="1.5" stroke="#e8c97a" stroke-width="1.2"/>
+                    <line x1="15.5" y1="15.5" x2="22" y2="15.5" stroke="#e8c97a" stroke-width="1.6" stroke-linecap="round"/>
+                    <line x1="16.8" y1="18.5" x2="20.7" y2="18.5" stroke="#e8c97a" stroke-width="1.3" stroke-linecap="round"/>
+                    <path d="M22.5 24 L28 24 L22.5 29.5 Z" fill="#ffffff"/>
+                    <path d="M22.5 29.5 L28 24 L28 29.5 Z" fill="#dedad0"/>
+                  </svg>
+                </div>
+                <div class="demo-brand-text">
+                  <h1 id="demo-doc-title">PDF Flip Book</h1>
+                  <span id="demo-doc-meta" class="demo-doc-meta">Loading document…</span>
+                </div>
+              </div>
+              <div class="demo-actions">
+                <button id="header-search-btn" type="button" class="demo-pill-btn" title="Search in PDF (⌘F / Ctrl+F)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  <span>Search</span>
+                </button>
+                <button id="header-theme-btn" type="button" class="demo-pill-btn" title="Switch Theme (Light / Warm Yellow / Dark)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                  <span id="header-theme-label">Yellow</span>
+                </button>
+                <label class="demo-pill-btn demo-pill-primary" title="Open any local PDF file (⌘O / Ctrl+O)">
+                  <input id="pdf-file-input" type="file" accept="application/pdf" hidden />
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                  <span>Open PDF</span>
+                </label>
+                <button id="toggle-config-btn" type="button" class="demo-pill-btn demo-pill-customize" aria-expanded="true" title="Toggle Customize Studio">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                  <span>Customize</span>
+                </button>
+              </div>
+            </header>
+          </div>
           <div id="viewer-container"></div>
         </section>
 

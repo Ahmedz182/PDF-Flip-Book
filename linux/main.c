@@ -370,7 +370,7 @@ static void on_about(GtkWidget *w, gpointer u) {
         "website", "https://github.com/Ahmedz182/PDF-Flip-Book",
         "website-label", "GitHub Repository",
         "authors", authors,
-        "license-type", GTK_LICENSE_MIT,
+        "license-type", GTK_LICENSE_MIT_X11,
         NULL
     );
 }

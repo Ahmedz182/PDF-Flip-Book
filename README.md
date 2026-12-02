@@ -14,11 +14,11 @@ Works seamlessly in **Vanilla JS / TypeScript**, **Web Components** (`<universal
 ### 2. Open 2-Page Book Spread
 ![Open Book Spread](https://raw.githubusercontent.com/Ahmedz182/PDF-Flip-Book/main/docs/screenshots/02-open-spread.png)
 
-### 3. Live Interactive Corner-Curl Physics
-![Interactive Page Curl](https://raw.githubusercontent.com/Ahmedz182/PDF-Flip-Book/main/docs/screenshots/03-page-curl.png)
+### 3. Warm Yellow Theme & Custom Zoom Menu (Up to 500%)
+![Warm Yellow Theme and Zoom Menu](https://raw.githubusercontent.com/Ahmedz182/PDF-Flip-Book/main/docs/screenshots/03-page-curl.png)
 
-### 4. PDF Page Dark Mode & Edit / Annotation Toolbar
-![Dark Mode and Annotations](https://raw.githubusercontent.com/Ahmedz182/PDF-Flip-Book/main/docs/screenshots/04-dark-mode-edit.png)
+### 4. PDF Page Dark Mode, Search & Annotations
+![Dark Mode, Search and Annotations](https://raw.githubusercontent.com/Ahmedz182/PDF-Flip-Book/main/docs/screenshots/04-dark-mode-edit.png)
 
 ### 5. Closed Back Cover Colophon & Clickable Copyright
 ![Closed Back Cover](https://raw.githubusercontent.com/Ahmedz182/PDF-Flip-Book/main/docs/screenshots/05-back-cover.png)
