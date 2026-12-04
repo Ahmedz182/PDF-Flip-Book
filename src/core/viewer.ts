@@ -22,6 +22,14 @@ import {
   type SpreadPagesSnapshot,
 } from './flipbook-renderer';
 import { ICONS } from './icons';
+import {
+  getSourcePersistenceKey,
+  isSamePdfSource,
+  loadSavedPagePosition,
+  parseUrlPageTarget,
+  savePagePosition,
+  syncHashPagePosition,
+} from './page-state';
 import { PdfDocumentEngine } from './pdf-engine';
 import {
   buildSpreads,
@@ -29,6 +37,7 @@ import {
   getPrimaryPageOfSpread,
   type PageSlot,
   type SpreadInfo,
+  type SpreadKind,
 } from './spread';
 import { injectViewerStyles } from './styles';
 import type {
@@ -173,6 +182,7 @@ export class PdfFlipbookViewer {
   private thumbnailsRendered = false;
 
   private totalPages = 0;
+  private currentSourceKey: string | null = null;
   private pdfTitle?: string;
   private pdfAuthor?: string;
   private defaultAspectRatio = 0.72;
@@ -824,6 +834,9 @@ export class PdfFlipbookViewer {
     this.rootEl.addEventListener('keydown', this.handleKeyDown);
     document.addEventListener('pointerdown', this.handleDocumentPointerDown);
     document.addEventListener('fullscreenchange', this.handleFullscreenChange);
+    if (typeof window !== 'undefined') {
+      window.addEventListener('hashchange', this.handleHashChange);
+    }
   }
 
   private unbindEvents(): void {
@@ -846,7 +859,25 @@ export class PdfFlipbookViewer {
     this.rootEl.removeEventListener('keydown', this.handleKeyDown);
     document.removeEventListener('pointerdown', this.handleDocumentPointerDown);
     document.removeEventListener('fullscreenchange', this.handleFullscreenChange);
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('hashchange', this.handleHashChange);
+    }
   }
+
+  private handleHashChange = (): void => {
+    if (this.config.rememberPage === false || this.totalPages === 0 || typeof window === 'undefined') {
+      return;
+    }
+    const target = parseUrlPageTarget(window.location.href);
+    if (!target) return;
+    if (target.spreadKind === 'closed-front') {
+      void this.goToCover('front');
+    } else if (target.spreadKind === 'closed-back') {
+      void this.goToCover('back');
+    } else if (target.page) {
+      void this.goToPage(target.page);
+    }
+  };
 
   private handleDocumentPointerDown = (e: PointerEvent): void => {
     if (!this.zoomMenuEl || this.zoomMenuEl.hidden) return;
@@ -2272,6 +2303,7 @@ export class PdfFlipbookViewer {
     const spread = this.spreads[clamped];
     if (spread) {
       this.currentPage = getPrimaryPageOfSpread(spread, this.totalPages);
+      this.persistReadingPosition(spread);
       const payload = {
         page: this.currentPage,
         totalPages: this.totalPages,
@@ -2283,6 +2315,18 @@ export class PdfFlipbookViewer {
     }
     this.syncToolbarState();
     void this.ensureVisiblePagesRendered();
+  }
+
+  private persistReadingPosition(spread: SpreadInfo, syncHash = true): void {
+    if (this.config.rememberPage === false) return;
+    const pos = {
+      page: this.currentPage,
+      spreadKind: spread.kind,
+    };
+    savePagePosition(this.currentSourceKey, pos);
+    if (syncHash && this.config.rememberPage === 'hash') {
+      syncHashPagePosition(pos);
+    }
   }
 
   private syncToolbarState(): void {
@@ -2371,7 +2415,10 @@ export class PdfFlipbookViewer {
     }
   }
 
-  private rebuildSpreads(preserveInitialCover = false): void {
+  private rebuildSpreads(
+    preserveInitialCover = false,
+    preferredKind?: SpreadKind,
+  ): void {
     const prevSlot = this.spreads[this.currentSpreadIndex]?.logical[1];
     this.spreads = buildSpreads(
       this.totalPages,
@@ -2382,9 +2429,22 @@ export class PdfFlipbookViewer {
       this.config.book.closedBackCover,
       this.config.book.coverMode,
     );
-    if (
+    if (preferredKind === 'closed-back' && this.spreads.length > 0) {
+      this.currentSpreadIndex = this.spreads.length - 1;
+    } else if (preferredKind === 'closed-front') {
+      this.currentSpreadIndex = 0;
+    } else if (preferredKind === 'open') {
+      const openIdx = this.spreads.findIndex(
+        (s) =>
+          s.kind !== 'closed-front' &&
+          s.kind !== 'closed-back' &&
+          (s.logical[0] === this.currentPage || s.logical[1] === this.currentPage),
+      );
+      this.currentSpreadIndex =
+        openIdx >= 0 ? openIdx : findSpreadIndexForPage(this.spreads, this.currentPage);
+    } else if (
       preserveInitialCover &&
-      this.config.initialPage === 1 &&
+      this.currentPage === 1 &&
       this.config.showCover &&
       (this.config.book.coverMode === 'generated' ||
         this.config.book.coverMode === 'image')
@@ -2725,11 +2785,28 @@ export class PdfFlipbookViewer {
       this.pdfTitle = result.title;
       this.pdfAuthor = result.author;
       this.defaultAspectRatio = result.defaultAspectRatio;
+      this.currentSourceKey = getSourcePersistenceKey(
+        source,
+        typeof window !== 'undefined' ? window.location.href : undefined,
+      );
+
+      let targetPage = this.config.initialPage;
+      let preferredKind: SpreadKind | undefined;
+      if (this.config.rememberPage !== false) {
+        const urlTarget =
+          typeof window !== 'undefined' ? parseUrlPageTarget(window.location.href) : null;
+        const savedTarget = urlTarget ?? loadSavedPagePosition(this.currentSourceKey);
+        if (savedTarget) {
+          targetPage = savedTarget.page;
+          preferredKind = savedTarget.spreadKind;
+        }
+      }
+
       this.currentPage = Math.max(
         1,
-        Math.min(Math.max(1, this.totalPages), this.config.initialPage),
+        Math.min(Math.max(1, this.totalPages), targetPage),
       );
-      this.rebuildSpreads(true);
+      this.rebuildSpreads(true, preferredKind);
       this.hideOverlay();
       this.syncToolbarState();
       this.renderFrame(null);
@@ -3202,7 +3279,7 @@ export class PdfFlipbookViewer {
     this.renderFrame(null);
     void this.ensureVisiblePagesRendered();
 
-    if (partialConfig.source && partialConfig.source !== prevSource) {
+    if (partialConfig.source && !isSamePdfSource(partialConfig.source, prevSource)) {
       void this.load(partialConfig.source);
     }
   }

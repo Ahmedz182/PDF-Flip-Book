@@ -4,6 +4,7 @@ export type ToolbarPosition = 'top' | 'bottom' | 'floating' | 'none';
 export type BacksideMode = 'next-page' | 'translucent' | 'paper';
 export type ThemeMode = 'light' | 'dark' | 'yellow' | 'auto';
 export type PageDarkModeStyle = 'smart' | 'invert' | 'sepia-dark';
+export type RememberPageMode = boolean | 'storage' | 'hash';
 export type BookCoverMode = 'generated' | 'first-page' | 'image' | 'none';
 export type BookCoverPreset =
   | 'classic-cloth'
@@ -358,6 +359,8 @@ export interface ViewerConfig extends ViewerCallbacks {
   breakpoint?: number;
   /** Initial 1-based page number to display. */
   initialPage?: number;
+  /** Preserve and restore reading page across reloads & link refreshes (default: true). */
+  rememberPage?: RememberPageMode;
   /** Show page 1 alone as a front cover before opening into 2-page spreads. */
   showCover?: boolean;
   /** Right-to-left reading direction (flips from left to right). */
@@ -402,6 +405,7 @@ export interface ResolvedViewerConfig extends ViewerCallbacks {
   mode: ViewMode;
   breakpoint: number;
   initialPage: number;
+  rememberPage: RememberPageMode;
   showCover: boolean;
   rtl: boolean;
   book: BookConfig;

@@ -9,6 +9,7 @@ export const DEFAULT_CONFIG: ResolvedViewerConfig = {
   mode: 'auto',
   breakpoint: 720,
   initialPage: 1,
+  rememberPage: true,
   showCover: true,
   rtl: false,
   book: {

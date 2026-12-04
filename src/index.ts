@@ -50,6 +50,7 @@ export type {
   PdfAnnotation,
   PdfSource,
   ProgressPayload,
+  RememberPageMode,
   RenderingConfig,
   ResolvedViewMode,
   ResolvedViewerConfig,

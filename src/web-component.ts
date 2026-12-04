@@ -19,6 +19,7 @@ const OBSERVED_ATTRIBUTES = [
   'mode',
   'breakpoint',
   'initial-page',
+  'remember-page',
   'show-cover',
   'rtl',
   'cover-color',
@@ -155,6 +156,16 @@ export class UniversalPdfViewerElement extends HTMLElement {
 
     const initialPage = this.getAttribute('initial-page');
     if (initialPage) attrConfig.initialPage = Number(initialPage);
+
+    const rememberAttr = this.getAttribute('remember-page');
+    if (rememberAttr !== null) {
+      if (rememberAttr === 'hash' || rememberAttr === 'storage') {
+        attrConfig.rememberPage = rememberAttr;
+      } else {
+        const parsed = parseBoolAttr(rememberAttr);
+        if (parsed !== undefined) attrConfig.rememberPage = parsed;
+      }
+    }
 
     const showCover = parseBoolAttr(this.getAttribute('show-cover'));
     if (showCover !== undefined) attrConfig.showCover = showCover;

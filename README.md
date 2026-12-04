@@ -210,22 +210,32 @@ npm install github:Ahmedz182/PDF-Flip-Book
 
 ---
 
-## macOS Desktop App (`PDF Flip Book.app` / `.dmg`)
+## macOS Desktop App (`PDF Flip Book.app` / Homebrew / `.dmg`)
 
-Download and install **PDF Flip Book** as a standalone native macOS PDF viewer app (Universal `arm64` + `x86_64`, built with Swift + `WKWebView`):
+Install **PDF Flip Book** as a standalone native macOS PDF viewer app (Universal `arm64` + `x86_64`, built with Swift + `WKWebView`):
 
-- **Direct Public Download (macOS 13+):**
+- **Option A: Homebrew (`brew install`) — Recommended (auto-clears Gatekeeper quarantine):**
+  ```bash
+  brew install --cask ahmedz182/tap/pdf-flip-book
+  ```
+
+- **Option B: One-Line Terminal Installer:**
+  ```bash
+  curl -fsSL https://raw.githubusercontent.com/Ahmedz182/PDF-Flip-Book/main/scripts/install-mac.sh | bash
+  ```
+
+- **Option C: Direct Public Download (`.dmg`):**
   👉 **[Download PDF-Flip-Book-macOS.dmg](https://github.com/Ahmedz182/PDF-Flip-Book/releases/latest/download/PDF-Flip-Book-macOS.dmg)** *(from [GitHub Releases](https://github.com/Ahmedz182/PDF-Flip-Book/releases))*
   1. Open `PDF-Flip-Book-macOS.dmg` and drag **PDF Flip Book.app** into **Applications**.
-  2. **First launch (macOS Gatekeeper):** Because the open-source build is ad-hoc signed without a paid Apple Developer ID certificate, macOS shows `"PDF Flip Book" Not Opened` on first launch after downloading from GitHub:
-     - **Option A (System Settings):** Click **Done**, open **System Settings → Privacy & Security**, scroll down, and click **Open Anyway**.
-     - **Option B (Terminal, one-time):**
+  2. **First launch (macOS Gatekeeper):** Because the manual DMG download is ad-hoc signed without a paid Apple Developer ID certificate, macOS may show `"PDF Flip Book" Not Opened` on first launch:
+     - **System Settings:** Click **Done**, open **System Settings → Privacy & Security**, scroll down, and click **Open Anyway**.
+     - **Or Terminal (one-time):**
        ```bash
        xattr -cr "/Applications/PDF Flip Book.app"
        ```
 
 - **Features:**
-  - Native macOS Menu Bar (`File → Open PDF… ⌘O`, `Find in PDF… ⌘F`, `View → Toggle Dark Mode ⌘D`, `Toggle Edit & Annotate ⌘E`, `Go → Front/End Cover`)
+  - Native macOS Menu Bar (`File → Open PDF… ⌘O`, `Find in PDF… ⌘F`, `View → Toggle Dark Mode ⌘D`, `Toggle Edit & Annotate ⌘E`, `Zoom In/Out/150%/250%`, `Go → Front/End Cover`)
   - Finder **Open With → PDF Flip Book** `.pdf` file association & drag-and-drop support
   - Offline embedded PDF.js engine + custom app icon (`AppIcon.icns`)
 - **Build Locally on macOS:**
@@ -236,28 +246,33 @@ Download and install **PDF Flip Book** as a standalone native macOS PDF viewer a
 
 ---
 
-## Linux Desktop App (`.deb` / `.AppImage` / `.tar.gz`)
+## Linux Desktop App (`sudo` CLI / `.deb` / `.AppImage` / `.tar.gz`)
 
-Download and install **PDF Flip Book** as a lightweight native Linux PDF reader (built with C + GTK3 + WebKit2GTK, ~1.5 MB):
+Install **PDF Flip Book** as a lightweight native Linux PDF reader (built with C + GTK3 + WebKit2GTK, ~1.5 MB):
 
-- **Direct Public Downloads (`x86_64`):**
-  - **Ubuntu / Debian / Pop!_OS (`.deb`):**
-    👉 **[Download PDF-Flip-Book-linux-x86_64.deb](https://github.com/Ahmedz182/PDF-Flip-Book/releases/latest/download/PDF-Flip-Book-linux-x86_64.deb)**
-    ```bash
-    sudo apt install ./PDF-Flip-Book-linux-x86_64.deb
-    ```
-  - **Universal AppImage (Fedora / Arch / Any Distro):**
-    👉 **[Download PDF-Flip-Book-linux-x86_64.AppImage](https://github.com/Ahmedz182/PDF-Flip-Book/releases/latest/download/PDF-Flip-Book-linux-x86_64.AppImage)**
-    ```bash
-    chmod +x PDF-Flip-Book-linux-x86_64.AppImage
-    ./PDF-Flip-Book-linux-x86_64.AppImage
-    ```
-  - **Portable Tarball (`.tar.gz`):**
-    👉 **[Download PDF-Flip-Book-linux-x86_64.tar.gz](https://github.com/Ahmedz182/PDF-Flip-Book/releases/latest/download/PDF-Flip-Book-linux-x86_64.tar.gz)**
-    ```bash
-    tar -xzf PDF-Flip-Book-linux-x86_64.tar.gz
-    ./PDF-Flip-Book-*/install.sh
-    ```
+- **Option A: One-Line `sudo` Terminal Install (Ubuntu, Debian, Pop!_OS, Fedora, Arch, Mint):**
+  ```bash
+  curl -fsSL https://raw.githubusercontent.com/Ahmedz182/PDF-Flip-Book/main/scripts/install-linux.sh | sudo bash
+  ```
+
+- **Option B: Ubuntu / Debian (`sudo apt install`):**
+  ```bash
+  curl -fsSLO https://github.com/Ahmedz182/PDF-Flip-Book/releases/latest/download/PDF-Flip-Book-linux-x86_64.deb && sudo apt install -y ./PDF-Flip-Book-linux-x86_64.deb
+  ```
+
+- **Option C: Universal AppImage (Fedora / Arch / Any Distro):**
+  👉 **[Download PDF-Flip-Book-linux-x86_64.AppImage](https://github.com/Ahmedz182/PDF-Flip-Book/releases/latest/download/PDF-Flip-Book-linux-x86_64.AppImage)**
+  ```bash
+  chmod +x PDF-Flip-Book-linux-x86_64.AppImage
+  ./PDF-Flip-Book-linux-x86_64.AppImage
+  ```
+
+- **Option D: Portable Tarball (`.tar.gz`):**
+  👉 **[Download PDF-Flip-Book-linux-x86_64.tar.gz](https://github.com/Ahmedz182/PDF-Flip-Book/releases/latest/download/PDF-Flip-Book-linux-x86_64.tar.gz)**
+  ```bash
+  tar -xzf PDF-Flip-Book-linux-x86_64.tar.gz
+  ./PDF-Flip-Book-*/install.sh
+  ```
 
 - **Build Locally on Linux:**
   ```bash
@@ -406,6 +421,8 @@ import { PdfFlipbook } from 'universal-pdf-flipbook/vue';
 | `workerSrc` | `string` | auto-resolved | Custom URL to `pdf.worker.min.mjs` |
 | `mode` | `'book' \| 'single' \| 'auto'` | `'auto'` | 2-page spread, 1-page flip, or responsive |
 | `breakpoint` | `number` | `720` | Width (px) below which `'auto'` switches to `'single'` |
+| `initialPage` | `number` | `1` | Initial 1-based page number to display |
+| `rememberPage` | `boolean \| 'storage' \| 'hash'` | `true` | Preserve reading page across link/page refreshes (`'hash'` syncs `#page=N` in URL) |
 | `showCover` | `boolean` | `true` | Closed front cover on start and closed back cover at end |
 | `book.coverMode` | `'generated' \| 'first-page' \| 'image' \| 'none'` | `'generated'` | Auto-titled hardcover, PDF page 1 as cover, custom image, or none |
 | `book.coverPreset` | `'classic-cloth' \| 'minimal-modern' \| 'leather-folio' \| 'gradient-glass' \| 'bold-typography'` | `'classic-cloth'` | Built-in hardcover design preset for front & back covers |

@@ -12,6 +12,7 @@ const viewer = createPdfFlipbook('#viewer-container', {
   source: './sample.pdf',
   workerSrc,
   mode: 'auto',
+  rememberPage: 'hash',
   showCover: true,
   pdfOnly: startPdfOnly,
   book: {
